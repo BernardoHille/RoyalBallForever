@@ -314,5 +314,7 @@ function frame(now: number) {
   }
   requestAnimationFrame(frame)
 }
+// Load the advertising board face even on a direct start from the title screen.
+void document.fonts.load('900 14px "Barlow Condensed"')
 show('home')
 requestAnimationFrame(frame)

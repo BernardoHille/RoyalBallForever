@@ -1,0 +1,6 @@
+docs/
+tmp/
+test-results/
+release/
+dist/
+node_modules/

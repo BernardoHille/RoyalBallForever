@@ -131,6 +131,20 @@ export class Match {
       if (kind === 'Kickoff') {
         p.x = fx * s
         p.y = fy * s
+        if (p.team === team && (p.role === 3 || p.role === 5)) {
+          p.x = -2.7 * s
+          p.y *= 0.78
+        }
+        if (p.team !== team) {
+          if (p.role === 6) {
+            p.x = -8 * s
+            p.y = 3.8 * s
+          }
+          if (p.role === 4) {
+            p.x = -12 * s
+            p.y = -3.6 * s
+          }
+        }
       } else if (!p.role) {
         p.x = -32 * s
         p.y = clamp(y * 0.09, -2, 2)
@@ -397,8 +411,8 @@ export class Match {
     b.flight = 0
     b.vx = dir.x * 8.7
     b.vy = dir.y * 8.7
-    b.vz = 7.1
-    b.z = 0.12
+    b.vz = 7.55
+    b.z = 0.29
     this.emit('skill', p, 1.3)
   }
   input(c: Command) {
@@ -705,7 +719,8 @@ export class Match {
       return
     }
     if (this.phase === 'restart') {
-      const ready = c.pass || c.through || c.lob || c.shoot || c.release || c.skill || length(c.x, c.y) > 0.12
+      const ready =
+        c.pass || c.through || c.lob || c.shoot || c.release || c.skill || c.flick || length(c.x, c.y) > 0.12
       const ours = !this.demo && this.serving === 0
       if (this.wait > 0 && (!ours || this.wait > 0.32 || (!this.pending && !ready))) {
         if (ours && !this.drill && this.wait <= 0.6 && ready && (c.pass || c.lob || c.through || c.release)) {

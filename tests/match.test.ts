@@ -75,6 +75,8 @@ test('cross climbs, bounces and stops under friction', () => {
 })
 test('running straight into an opponent loses the ball', () => {
   const m = live()
+  m.players[13].x = m.players[13].target.x = 6
+  m.players[13].y = m.players[13].target.y = 0
   for (let i = 0; i < 46; i++) m.step({ ...idle, x: 1, sprint: 1 })
   assert.equal(m.owner?.team, 1)
 })
@@ -161,6 +163,7 @@ test('shot curve mirrors between ends', () => {
 test('a rainbow can clear a marker, then be collected in stride', () => {
   const m = live()
   m.players[13].x = m.players[13].target.x = 3.8
+  m.players[13].y = m.players[13].target.y = 0
   m.step({ ...idle, flick: true, x: 1, sprint: 1 })
   assert.equal(m.b.owner, -1)
   for (let i = 0; i < 30; i++) m.step({ ...idle, x: 1, sprint: 1 })

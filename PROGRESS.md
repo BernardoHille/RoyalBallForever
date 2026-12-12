@@ -55,3 +55,9 @@
 - Added a recoverable rainbow flick (U or right stick), visible feint spin and a marker-clearance test. Revised control layout. The second scripted real-time match reached full time 2–5 with the keeper fixes and replays active. Rematch passed. Captured video and stereo game audio. This run preceded the landing-marker changes.
 - Across 90 fixtures, too few deflections went behind (five corners). Keepers can now tip fast shots around the post and AI corners use a cross. Follow-up 45 fixtures produced 92 corners. Added brief stoppage time for a shot in flight.
 - The buzzer-beater test exposed a phantom post for shots exactly at y = 0. Use an explicit choice of left/right post. Verified both ends and the full-time winner. 26 tests pass. Next package offline play, documentation, final screenshots and repeat production checks.
+
+## Opening play and release packaging
+- Moved the receiving wingers up and staggered the two closest opponents. The first through pass can now beat the first line. Improved the flick arc and activation at a restart.
+- All 26 tests passed. Of 90 seeded simulated games (30 each), the fixed Pro home side won 28 against Rookie, 14 against Pro and none against Elite. Six went to golden goal. All ended. This is a CPU stress test and cannot predict the win rate for a person.
+- Configured Vercel output and added a standalone build with inline local artwork, favicon, fonts and licenses. The file edition launched with networking disabled and entered fullscreen in Chrome and Edge. Generated release and dist files stay out of git.
+- Next address input edge cases, finish environmental detail, repeat browser checks, publish gameplay captures and write the guide.
