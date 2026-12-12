@@ -15,3 +15,8 @@
 - Added zonal marking, recovery, attack width, diagonal runs, first defender and cover, lane scoring, keeper reactions, and decisions with variable delays and errors. Difficulty uses the same player motion limits.
 - 11 tests and build pass. Nine seeded CPU fixtures completed. Reduced rash slides and improved receiving reach after seeing up to 24 fouls in the first run. Revised range 2–11. Standard fixtures finished 3–0, 1–2 and 2–3 (golden goal). These are AI checks, not human difficulty estimates.
 - Next build the player and pitch renderer. Revisit press timing and frequency of passes after live input tests.
+
+## Club and athlete artwork
+- Four Brazilian city clubs with original crests, rosters, kit palettes and patterns. Original generated nighttime title illustration stored locally. Built a cached pixel painter with directional poses, hair masks, eight-frame strides and action-specific silhouettes.
+- Reviewed enlarged browser contact sheets for all four kits. Adjusted overlapping strides, stopped mirroring numbers and re-rasterized keeper dives onto the pixel grid. Type check and build pass.
+- Next create the projected stadium, nets, camera and action effects. Actual match scale and cost of filling the pose cache still need review.
