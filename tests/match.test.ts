@@ -214,3 +214,48 @@ test('centreline shots never collide with an imaginary third post', () => {
     assert.equal(m.phase, 'goal')
   }
 })
+test('directional switching selects cover on the chosen side and respects manual control', () => {
+  for (const y of [-1, 1]) {
+    const m = live()
+    const enemy = m.players[13]
+    m.receive(enemy)
+    m.b.x = -18
+    m.b.y = 0
+    m.players[6].x = -18
+    m.players[4].x = 6
+    m.input({ ...idle, switch: true, y })
+    assert.equal(m.active, y > 0 ? 2 : 1)
+    assert.ok(m.manual > 1)
+  }
+})
+test('controller Square buffers a cross before a reception and slides on defense', () => {
+  const m = live()
+  const p = m.players[6]
+  m.b.owner = -1
+  m.b.receiver = 6
+  m.b.kind = 'pass'
+  m.b.last = 4
+  const square = { ...idle, lob: true, tackle: true, y: -1 }
+  m.step(square)
+  assert.equal(p.motion, 'run')
+  assert.equal(m.owner, p)
+  // The stick returns to neutral before the pass is executed.
+  m.step()
+  assert.equal(m.b.kind, 'lob')
+  assert.equal(m.b.receiver, 3)
+  const n = live()
+  n.receive(n.players[13])
+  n.input(square)
+  assert.equal(n.players[6].motion, 'slide')
+  assert.equal(n.pending, null)
+})
+test('a queued first-time shot remembers the corner for its entire buffer', () => {
+  const m = live()
+  m.b.owner = -1
+  m.input({ ...idle, release: true, y: 1 })
+  for (let i = 0; i < 9; i++) m.input(idle)
+  m.receive(m.players[6])
+  m.input(idle)
+  assert.equal(m.b.kind, 'shot')
+  assert.ok(m.b.vy > 1)
+})

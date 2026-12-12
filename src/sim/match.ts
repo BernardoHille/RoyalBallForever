@@ -55,6 +55,7 @@ export class Match {
   pending: Kick | null = null
   buffer = 0
   pendingPower = 0
+  pendingAim: Point = { x: 0, y: 0 }
   fired = false
   shotAim = 0
   aimTime = 0
@@ -415,18 +416,40 @@ export class Match {
     b.z = 0.29
     this.emit('skill', p, 1.3)
   }
+  switchDefender(c: Command) {
+    const current = this.players[this.active]
+    const at = { x: this.b.x + this.b.vx * 0.18, y: this.b.y + this.b.vy * 0.18 }
+    let best = this.nearest(0, at, this.active)
+    if (length(c.x, c.y) > 0.28) {
+      // Steer a switch toward a covering teammate without selecting a distant winger.
+      let cost = Infinity
+      const aim = unit(c.x, c.y)
+      for (const p of this.teams[0]) {
+        if (!p.role || p === current) continue
+        const dir = unit(p.x - current.x, p.y - current.y)
+        const dot = dir.x * aim.x + dir.y * aim.y
+        const score = dist(p, at) - dot * 4.5 + (p.ban > 0 ? 2 : 0)
+        if (score < cost) {
+          best = p
+          cost = score
+        }
+      }
+    }
+    this.select(best)
+    this.manual = 1.45
+  }
   input(c: Command) {
     if (!this.drill && c.switch && this.b.owner !== this.active) {
-      this.select(
-        this.nearest(0, { x: this.b.x + this.b.vx * 0.18, y: this.b.y + this.b.vy * 0.18 }, this.active),
-      )
-      this.manual = 1.45
+      this.switchDefender(c)
     }
     const p = this.players[this.active]
     const owns = p === this.owner
     const moving = length(c.x, c.y) > 0.12
     const dir = moving ? unit(c.x, c.y) : p.dir
-    if (!this.drill && c.tackle && !owns) this.tackle(p, moving ? dir : unit(this.b.x - p.x, this.b.y - p.y))
+    // Square is a tackle out of possession and a cross on a teammate's delivery.
+    const defending = this.possession === 1
+    const slide = c.tackle && !owns && (!c.lob || defending)
+    if (!this.drill && slide) this.tackle(p, moving ? dir : unit(this.b.x - p.x, this.b.y - p.y))
     if (!this.drill && c.flick && owns) this.flick(p, dir)
     else if (!this.drill && c.skill && owns) this.skill(p, dir)
     p.target = { x: p.x + c.x * 4, y: p.y + c.y * 4 }
@@ -477,7 +500,7 @@ export class Match {
           ? 'pass'
           : c.through
             ? 'through'
-            : c.lob
+            : c.lob && !slide
               ? 'lob'
               : null
     if (this.charge === 1) this.fired = true
@@ -487,6 +510,12 @@ export class Match {
       this.pending = action
       this.buffer = p.motion === 'dive' ? 0.55 : 0.21
       this.pendingPower = this.charge
+      this.pendingAim =
+        action === 'shot'
+          ? { x: this.dir(0), y: this.aimTime > 0 ? this.shotAim : 0 }
+          : moving
+            ? dir
+            : { x: this.dir(0), y: 0 }
       this.charge = 0
     }
     if (owns && !p.role && p.held > 2.8 && this.protectedKeeper(p)) {
@@ -499,10 +528,10 @@ export class Match {
       const kind = this.pending
       if (kind === 'shot') {
         const power = Math.max(0.12, this.pendingPower)
-        const y = this.aimTime > 0 ? this.shotAim * (2.3 + power * 1.03) : clamp(-p.y * 0.2, -2.6, 2.6)
+        const y = this.pendingAim.y ? this.pendingAim.y * (2.3 + power * 1.03) : clamp(-p.y * 0.2, -2.6, 2.6)
         this.kick(p, kind, { x: X * this.dir(0), y }, power)
       } else {
-        const target = this.receiver(p, moving ? dir : { x: this.dir(0), y: 0 }, kind)
+        const target = this.receiver(p, this.pendingAim, kind)
         if (target) this.kick(p, kind, target, 0, target)
       }
       this.pending = null
@@ -727,6 +756,11 @@ export class Match {
           this.pending = c.pass ? 'pass' : c.lob ? 'lob' : c.through ? 'through' : 'shot'
           this.buffer = 0.15
           this.pendingPower = 0
+          this.pendingAim = c.release
+            ? { x: this.dir(0), y: Math.abs(c.y) > 0.24 ? Math.sign(c.y) : 0 }
+            : length(c.x, c.y) > 0.12
+              ? unit(c.x, c.y)
+              : { x: this.dir(0), y: 0 }
         }
         return
       }

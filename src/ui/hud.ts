@@ -8,6 +8,24 @@ export function time(seconds: number) {
   const two = (n: number) => String(Math.floor(n)).padStart(2, '0')
   return two(seconds / 60) + ':' + two(seconds % 60)
 }
+function guideText(m: Match, pad: boolean, c: Command) {
+  if (m.phase === 'goal' && (!m.drill || m.outcome === 'Goal')) return pad ? '△   Replay' : 'C   Replay'
+  if (m.charge > 0.89) return 'Too much power!'
+  if (m.owner && m.owner.id === m.human && m.protectedKeeper(m.owner))
+    return pad ? '✕  Pass    □  Clear' : 'J  Pass    I  Clear'
+  if (c.shoot && m.charge) return pad ? '↑ ↓  Aim    Release ○' : '↑ ↓  Aim    Release L'
+  if (m.drill) return pad ? '↑ ↓  Aim     Hold ○  Shoot' : '↑ ↓  Aim     Hold L  Shoot'
+  if (m.phase === 'restart' && m.serving === 0 && m.restart === 'Corner')
+    return pad ? '□  Cross     ✕  Short' : 'I  Cross     J  Short'
+  if (m.half === 1 && m.elapsed < 12) {
+    if (m.possession === 1)
+      return pad ? 'L2  Press    □  Slide    L1  Switch' : 'Space  Press    E  Slide    Q  Switch'
+    return pad ? '✕  Pass    Hold ○  Shoot    R2  Sprint' : 'J  Pass    Hold L  Shoot    Shift  Sprint'
+  }
+  if (m.training) return pad ? 'Share  Reset' : 'T  Reset'
+  return ''
+}
+
 export class HUD {
   last = ''
   constructor(
@@ -83,32 +101,7 @@ export class HUD {
       map.style.opacity = m.b.y > 16 && Math.abs(m.b.x) < 7 ? '.54' : '.87'
     }
     const guide = this.get('guide')
-    const hint =
-      m.phase === 'goal' && (!m.drill || m.outcome === 'Goal')
-        ? pad
-          ? '△   Replay'
-          : 'C   Replay'
-        : m.charge > 0.89
-          ? 'Too much power!'
-          : m.owner === p && !p.role && m.protectedKeeper(p)
-            ? pad
-              ? '✕  Pass    □  Clear'
-              : 'J  Pass    I  Clear'
-            : m.drill
-              ? pad
-                ? '↑ ↓  Aim     Hold ○  Shoot'
-                : '↑ ↓  Aim     Hold L  Shoot'
-              : m.training
-                ? pad
-                  ? 'Share  Reset'
-                  : 'T  Reset'
-                : m.elapsed < 7 && m.half === 1
-                  ? pad
-                    ? '✕  Pass     ○  Shoot     R2  Sprint'
-                    : 'J  Pass     L  Shoot     Shift  Sprint'
-                  : c.shoot && m.charge
-                    ? '↑ ↓   Aim'
-                    : ''
+    const hint = guideText(m, pad, c)
     if (guide.textContent !== hint) guide.textContent = hint
     const call = this.get('call')
     const key = [m.phase, m.half, m.restart, m.serving, pad].join('/')

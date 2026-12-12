@@ -61,3 +61,8 @@
 - All 26 tests passed. Of 90 seeded simulated games (30 each), the fixed Pro home side won 28 against Rookie, 14 against Pro and none against Elite. Six went to golden goal. All ended. This is a CPU stress test and cannot predict the win rate for a person.
 - Configured Vercel output and added a standalone build with inline local artwork, favicon, fonts and licenses. The file edition launched with networking disabled and entered fullscreen in Chrome and Edge. Generated release and dist files stay out of git.
 - Next address input edge cases, finish environmental detail, repeat browser checks, publish gameplay captures and write the guide.
+
+## Controller and first touch
+- Direction now influences switching between nearby defenders. A buffered pass or shot retains its original aim. Context separates a one-touch cross from a slide on the shared Square button. Opening hints adapt when possession turns over.
+- Added a pause on controller loss and a keyboard fallback if the embedding page blocks the Gamepad API. Tested both browser paths in addition to all existing production checks. All 29 tests pass.
+- In 60 scripted 7v7 matches no play stalled, but repeatedly passing toward the middle under pressure produced fewer shots than direct running. Next review lanes and receiving pressure, then celebration and stadium visuals.

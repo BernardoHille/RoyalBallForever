@@ -95,7 +95,15 @@ try {
   await page.evaluate(() => {
     testPad.axes = [0, 0]
     testPad.buttons[7] = { value: 0, pressed: false }
+    testPad.connected = false
   })
+  await wait('.page-pause')
+  assert.doesNotMatch(await text('.hints'), /D-pad/)
+  await page.evaluate(() => {
+    testPad.connected = true
+  })
+  await key('Escape')
+  await wait('.hud')
   await btn(9)
   await wait('.page-pause')
   await click(2)
@@ -157,6 +165,15 @@ try {
   await wait('.home')
   await click(1)
   assert.equal(await text('.clubname'), 'Maré Alta')
+  await page.evaluate(() => {
+    navigator.getGamepads = () => {
+      throw new DOMException('Blocked by embed', 'SecurityError')
+    }
+  })
+  await key('Escape')
+  await wait('.home')
+  await key('Enter')
+  await wait('.sides')
   assert.deepEqual(errors, [])
   console.log(
     'Browser checks passed for four viewports, gamepad, settings, pause, training, replay and rematch.',

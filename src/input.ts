@@ -78,6 +78,8 @@ export class Input {
   trigger = 0
   queue: Nav[] = []
   navStick = ''
+  blocked = false
+  disconnected = false
   constructor(public unlock: () => void) {
     window.addEventListener('keydown', (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return
@@ -101,11 +103,15 @@ export class Input {
   }
   reset() {
     this.keyboard.clear()
-    this.pad.clear()
     this.clear()
+    this.resetPad()
+  }
+  resetPad() {
+    this.pad.clear()
     this.axis = { x: 0, y: 0 }
     this.trigger = 0
     this.rightStick = false
+    this.navStick = ''
   }
   edge(action: string) {
     this.pressed.add(action)
@@ -118,14 +124,24 @@ export class Input {
       this.queue.push(action as Nav)
   }
   poll() {
-    const pads = Array.from(navigator.getGamepads?.() || []).filter((p): p is Gamepad => !!p && p.connected)
+    this.disconnected = false
+    if (this.blocked) return
+    let pads: Gamepad[] = []
+    try {
+      pads = Array.from(navigator.getGamepads?.() || []).filter((p): p is Gamepad => !!p && p.connected)
+    } catch {
+      // An embedding page can disable the Gamepad API through Permissions Policy.
+      this.blocked = true
+    }
     const controller =
       pads.find((p) => p.buttons.some((b) => b.pressed) || p.axes.some((v) => Math.abs(v) > 0.24)) || pads[0]
     if (!controller) {
       if (this.device === 'pad') {
         this.device = 'keys'
-        this.reset()
+        this.disconnected = true
       }
+      if (this.pad.size || this.axis.x || this.axis.y || this.trigger || this.rightStick || this.navStick)
+        this.resetPad()
       return
     }
     const next = new Set<string>()

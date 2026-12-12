@@ -283,6 +283,7 @@ function frame(now: number) {
   const dt = Math.min(0.1, (now - last) / 1000)
   last = now
   input.poll()
+  if (input.disconnected && screen === 'playing') show('pause')
   if (!replay.playing && lastPad !== pad() && screen !== 'playing') render()
   for (const action of input.queue.splice(0)) navigate(action)
   if (replay.playing && arena) {
