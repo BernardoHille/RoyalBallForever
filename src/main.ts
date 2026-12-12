@@ -8,6 +8,7 @@ import { coach } from './sim/tactics'
 import { clamp } from './math'
 import { labels, menu, teamArt, type Screen } from './ui/menu'
 import { readSettings, saveSettings } from './ui/settings'
+import { Sound } from './audio'
 import { HUD } from './ui/hud'
 
 const root = document.querySelector<HTMLElement>('#ui')!
@@ -18,7 +19,9 @@ let screen: Screen = 'home',
   previous: Screen = 'home'
 let match: Match | undefined, arena: Arena | undefined, hud: HUD | undefined
 let lastPad = false
-const input = new Input(() => {})
+const sound = new Sound(settings)
+const input = new Input(() => sound.unlock())
+window.addEventListener('pointerdown', () => sound.unlock())
 const pad = () => input.device === 'pad'
 const ids = () => [settings.home, settings.away]
 
@@ -51,12 +54,14 @@ function show(next: Screen, index = 0) {
     canvas.hidden = true
   }
   screen = next
+  sound.mix(screen === 'playing')
   cursor = index
   input.clear()
   render(true)
 }
 function apply() {
   saveSettings(settings)
+  sound.mix(screen === 'playing')
   if (match) match.level = settings.level
   if (arena) {
     arena.width = settings.wide ? 0.877 : 1
@@ -186,6 +191,7 @@ function navigate(action: Nav) {
       match.resume()
     return
   }
+  sound.ui(action === 'confirm')
   switch (action) {
     case 'up':
       highlight(cursor - 1)
@@ -214,10 +220,14 @@ function navigate(action: Nav) {
 
 root.addEventListener('pointermove', (e) => {
   const btn = (e.target as Element).closest<HTMLElement>('[data-i]')
-  if (btn && Number(btn.dataset.i) !== cursor) highlight(Number(btn.dataset.i))
+  if (btn && Number(btn.dataset.i) !== cursor) {
+    highlight(Number(btn.dataset.i))
+    sound.ui()
+  }
 })
 root.addEventListener('click', (e) => {
   const el = e.target as Element
+  sound.ui(true)
   const action = el.closest<HTMLElement>('[data-action]')?.dataset.action
   if (action) {
     navigate(action as Nav)
@@ -255,7 +265,10 @@ function frame(now: number) {
       match.step(first ? command : input.read())
       input.clear()
       first = false
-      for (const event of match.events) arena.effect(event)
+      for (const event of match.events) {
+        arena.effect(event)
+        sound.play(event)
+      }
       arena.update(match)
     }
     arena.draw(match)

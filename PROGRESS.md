@@ -30,3 +30,8 @@
 - Responsive 16:9 menus, selection and persistent options, keyboard and standard gamepad, HUD, minimap, halftime, goal cards, results, pause and rematch. Training includes untimed practice and five keeper attempts.
 - Chrome walkthrough exposed a controls grid class collision, soft kit previews and a black strip above the intro. Corrected all three and reinspected. Added a grace period on restarts, plus 110 ms shot-aim memory. Practice and analog tests pass.
 - Sound settings are wired to storage. Next synthesize music and match sounds, then run deeper browser and gameplay checks. No hardware gamepad tested yet.
+
+## Audio
+- Added a local Web Audio sequencer with syncopated drums, bass, chord stabs and lead, separate effects and music gains, spatial crowd layers, timed chants, menus, whistle, steps, impacts, woodwork, net, saves and a goal flourish.
+- Captured the actual browser output twice with a MediaStream tap. First pass buried the short whistle. Added sustain and quieter ambience. Revised 17-second test averaged −22.7 dB with a −3.3 dB peak and distinct whistle, kick and chant.
+- Next verify sustained real-time browser play, controller emulation, difficulty, remaining edge cases and production assets.
