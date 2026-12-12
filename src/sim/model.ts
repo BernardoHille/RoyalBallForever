@@ -91,6 +91,7 @@ export interface Ball extends Body {
   owner: number
   last: number
   receiver: number
+  meet?: Point
   kind: Kick | null
   flight: number
   roll: number

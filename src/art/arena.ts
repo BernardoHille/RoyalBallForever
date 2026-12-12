@@ -5,7 +5,7 @@ import type { Match } from '../sim/match'
 import { BAR, DT, GOAL, X, type GameEvent } from '../sim/model'
 import { actor, football } from './actors'
 import { line, rect, oval, haze, type Pen } from './pixel'
-import { crowd, floodlights, OX, OY, px, py, stadium } from './stadium'
+import { crowd, terraces, floodlights, OX, OY, px, py, stadium } from './stadium'
 
 function goal(g: Pen, s: number, ripple: number, front: boolean) {
   const post = X * s,
@@ -168,6 +168,8 @@ export class Arena {
     g.translate(-Math.round(this.x), -Math.round(this.y))
     g.drawImage(this.background, 0, 0)
     crowd(g, t, party, a, this.x - 400 / this.zoom, this.x + 400 / this.zoom)
+    if (this.y + 216 / this.zoom > py(20) + 35)
+      terraces(g, t, party, a, this.x - 400 / this.zoom, this.x + 400 / this.zoom)
     for (const s of [-1, 1]) {
       for (const sy of [-1, 1]) {
         const x = px(s * X, sy * 20),
@@ -194,6 +196,16 @@ export class Arena {
           rect(g, '#ffffdebf', x + Math.cos(angle) * 12, y + Math.sin(angle) * 5, 2, 1)
         }
       }
+    }
+    if (b.owner === -1 && b.meet && b.kind === 'lob' && b.z > 0.7 && m.human >= 0) {
+      const x = px(b.meet.x, b.meet.y),
+        y = py(b.meet.y)
+      for (let i = 0; i < 16; i++) {
+        const angle = (i * Math.PI) / 8 + t * 1.85
+        rect(g, '#fffec5c4', x + Math.cos(angle) * 10, y + Math.sin(angle) * 5, 2, 1)
+      }
+      line(g, '#fff9af', x - 3, y - 2, x + 3, y + 2)
+      line(g, '#fff9af', x - 3, y + 2, x + 3, y - 2)
     }
     const bx = px(b.x, b.y),
       by = py(b.y)

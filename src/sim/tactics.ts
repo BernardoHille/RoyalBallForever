@@ -196,6 +196,7 @@ function side(m: Match, team: Team) {
       keeper(m, p, level)
       continue
     }
+    if(m.meetPass(p))continue
     p.think -= DT
     if (p.think > 0) continue
     p.think = delay[level] * (0.72 + m.rng() * 0.53)

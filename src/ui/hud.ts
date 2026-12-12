@@ -80,7 +80,7 @@ export class HUD {
       }
       g.fillStyle = 'white'
       g.fillRect(99 + m.b.x * 2.85, 57 + m.b.y * 2.8, 6, 6)
-      map.style.opacity = m.b.y > 12 ? '.4' : '.84'
+      map.style.opacity = m.b.y > 16 && Math.abs(m.b.x) < 7 ? '.54' : '.87'
     }
     const guide = this.get('guide')
     const hint =

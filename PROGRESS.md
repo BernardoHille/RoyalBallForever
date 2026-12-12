@@ -45,3 +45,8 @@
 - Added a rolling history of 210 ticks with independent playback, a tighter tracking camera and slow motion at the line. C or Triangle during celebrations, from pause or at full time. Enter or Cross exits.
 - 19 tests pass. The production Playwright suite now covers four viewport sizes, keyboard, virtual standard pad, stored settings, pause on blur, two practice modes, replay, rematch and local-only requests. Fixed a test bug that treated HTTP 304 as an asset failure.
 - First full interactive browser run (scripted pad, earlier keeper rules) reached results and rematch at 59.83 FPS average in 1280 × 720 Chrome. A second run with the keeper fixes, replays and audiovisual capture is underway.
+
+## Passing and visual readability
+- Isolated 576 unopposed deliveries across three kick types, four distances, two initial movement states and 24 angles. Previously a moving receiver ran underneath 14–25 m lobs. The flight calculation now accounts for drag and runners move to the drop or into the through lane.
+- All 576 cases now reach the intended player. Added these to the suite (22 tests total). Contested passes still allow blocks and takeaways.
+- Added cross landing marks, richer foreground terraces in the wide view and a higher-contrast radar. Rechecked live goalmouth and stadium frames. A production build passes.

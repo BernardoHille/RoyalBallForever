@@ -63,9 +63,9 @@ function city(g: Pen) {
       rect(g, '#1d163abc', x, y, 2, 1)
     }
   for (const x of lamps) {
-    for (const dx of [-6, 6]) rect(g, '#191635', x + dx, top - 125, 4, 91)
+    for (const dx of [-6, 6]) rect(g, '#191635', x + dx, top - 101, 4, 66)
     for (let i = 0; i < 8; i++) {
-      const y = top - 116 + i * 9
+      const y = top - 99 + i * 8
       line(g, '#544584', x - 5, y, x + 6, y + 9, 2)
       line(g, '#211734', x + 6, y, x - 5, y + 9, 2)
     }
@@ -327,6 +327,40 @@ export function crowd(g: Pen, t: number, party: boolean, colors: string[], left:
       if (j % 8 > 3) rect(g, '#2419433f', x + j, yy, 1, 15)
     }
   }
+}
+// Foreground supporters are seen from behind. Keep their arms below the near touchline.
+export function terraces(g: Pen, t: number, party: boolean, colors: string[], left: number, right: number) {
+  const y = bottom + 63
+  rect(g, '#100e2b', 0, y + 4, W, 190)
+  for (let k = 0; k < 3; k++)
+    for (let i = Math.floor(left / 15) - 2; i < right / 15 + 2; i++) {
+      const seed = i * 13 + k * 17
+      const x = i * 15 + k * 7,
+        dy = y + k * 16 + Math.sin(seed * 1.18) * 3 + Math.sin(t * 4 + seed) * (party ? 5 : 1)
+      const tint = colors[x < OX ? 0 : 1]
+      const edge = seed % 3 === 1 ? '#67bef1' : seed % 3 === 2 ? '#e1619e' : '#8774cb'
+      const shirt = seed % 6 === 1 ? tint : ['#342559', '#242052', '#513064', '#244475', '#222046'][seed % 5]
+      if (party || seed % 5 === 0) {
+        for (const sign of [-1, 1]) {
+          const hand = x + sign * (8 + Math.sin(seed + t * 3) * 3)
+          line(g, '#251937', x + sign * 5, dy + 2, hand, dy - 12, 3)
+          rect(g, edge, hand, dy - 12, 3, 2)
+        }
+        if (seed % 2) {
+          rect(g, '#1e143e', x - 10, dy - 14, 23, 5)
+          rect(g, tint, x - 9, dy - 14, 21, 3)
+          for (const sign of [-1, 1]) rect(g, tint, x + sign * 10, dy - 14, 2, 8)
+        }
+      }
+      rect(g, edge, x - 6, dy, 14, 8)
+      rect(g, shirt, x - 6, dy + 1, 14, 15)
+      rect(g, '#19112e', x - 4, dy - 7, 10, 9)
+      rect(g, '#19112e', x - 3, dy - 9, 8, 3)
+      rect(g, edge, x - 3, dy - 9, 7, 1)
+      if (seed % 5 === 2) rect(g, tint, x - 4, dy - 6, 10, 2)
+      if (seed % 3 === 2) rect(g, '#d4c3ff', x, dy + 5, 2, 5)
+      rect(g, '#1111316b', x - 6, dy - 8, 15, 24)
+    }
 }
 export function floodlights(g: Pen, t: number) {
   for (const x of lamps) {

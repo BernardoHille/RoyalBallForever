@@ -290,16 +290,22 @@ export class Match {
       ty = aim.y
     const r = dist(b, aim)
     if (target && !shot) {
-      const lead = kind === 'through' ? clamp(7 - (target.x * d - 20) * 0.26, 2, 8) : lob ? 2 : 0.25
-      const dt = clamp(r / 23, 0.2, 1.25)
-      tx = clamp(target.x + target.vx * dt * 0.75 + d * lead, -X + 1, X - 1)
-      ty = clamp(target.y + target.vy * dt * 0.75, -Y + 1, Y - 1)
+      const through = kind === 'through'
+      const lead = through ? clamp(r * 0.26 + 1.8, 2, 6.3) : lob ? 1.1 : 0.25
+      const dt = clamp(r / 23, 0.2, 1.25) * (through ? 0.17 : lob ? 0.43 : 0.75)
+      tx = clamp(target.x + target.vx * dt + d * lead, -X + 1, X - 1)
+      ty = clamp(target.y + target.vy * dt, -Y + 1, Y - 1)
     }
     const delta = unit(tx - b.x, ty - b.y)
     const range = length(tx - b.x, ty - b.y)
     const speed = shot
       ? 20 + power * 16
-      : clamp((lob ? 6 : 12.5) + range * (lob ? 0.61 : 0.6) + (kind === 'through' ? 2 : 0), 11, 32)
+      : lob
+        ? clamp(6 + range * 0.61, 8, 35)
+        : kind === 'through'
+          ? clamp(11.5 + range * 0.49, 11, 31)
+          : clamp(12.5 + range * 0.6, 11, 32)
+    b.meet = target && (lob || kind === 'through') ? { x: tx, y: ty } : undefined
     b.owner = -1
     b.receiver = target?.id ?? -1
     b.flight = 0
@@ -308,7 +314,8 @@ export class Match {
     b.vx = delta.x * speed
     b.vy = delta.y * speed
     b.vz = lob
-      ? clamp((7 * range) / speed, 5.3, 12)
+      ? // Solve range under horizontal drag for the time of first bounce.
+        clamp((-7 * Math.log(Math.max(0.4, 1 - (0.18 * range) / speed))) / 0.18, 5.3, 13)
       : shot
         ? 1.4 + power * 5.2 + 2.7 * clamp((power - 0.89) / 0.11, 0, 1) ** 2
         : kind === 'through'
@@ -351,6 +358,21 @@ export class Match {
     this.animate(p, 'skill', 0.31)
     this.emit('skill', p)
   }
+  meetPass(p: Player, steer: Point = { x: 0, y: 0 }) {
+    const b = this.b
+    if (b.receiver !== p.id || !b.meet || b.owner !== -1) return false
+    const dx = b.meet.x - b.x,
+      dy = b.meet.y - b.y
+    if (dx * b.vx + dy * b.vy < 0) return false
+    // A through runner attacks space. A cross receiver positions under the drop.
+    const assist = p.id === this.human ? 2.1 : 1
+    p.target = {
+      x: p.x + (b.meet.x - p.x) * assist + steer.x * 1.24,
+      y: p.y + (b.meet.y - p.y) * assist + steer.y * 1.24,
+    }
+    p.pace = 1
+    return true
+  }
   input(c: Command) {
     if (!this.drill && c.switch && this.b.owner !== this.active) {
       this.select(
@@ -387,6 +409,7 @@ export class Match {
       const lead = clamp(dist(p, this.b) / 22, 0, 0.33)
       p.target = { x: this.b.x + this.b.vx * lead, y: this.b.y + this.b.vy * lead }
     }
+    this.meetPass(p, c)
     this.aimTime -= DT
     if ((c.shoot || c.release) && Math.abs(c.y) > 0.24) {
       this.shotAim = Math.sign(c.y)
