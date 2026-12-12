@@ -20,3 +20,8 @@
 - Four Brazilian city clubs with original crests, rosters, kit palettes and patterns. Original generated nighttime title illustration stored locally. Built a cached pixel painter with directional poses, hair masks, eight-frame strides and action-specific silhouettes.
 - Reviewed enlarged browser contact sheets for all four kits. Adjusted overlapping strides, stopped mirroring numbers and re-rasterized keeper dives onto the pixel grid. Type check and build pass.
 - Next create the projected stadium, nets, camera and action effects. Actual match scale and cost of filling the pose cache still need review.
+
+## Arena and camera
+- Procedural rooftop ground with perspectival markings, turf, stencils, tiered stands, neon boards, towers, skyline, crowd motions and waving flags. Added projected goal mesh, impact ripples, shadows, ball trail, particles, smooth framing and celebration zoom.
+- Inspected kickoff, passing and goalmouth frames in headless Chrome. Rebuilt blocky side fences, widened the intro, corrected mirrored lettering and returned the broadcast zoom to native pixels at low speeds. Build passes.
+- Next wire menu flows, controls, scoreboard and practice, then sound and extended playtesting.
