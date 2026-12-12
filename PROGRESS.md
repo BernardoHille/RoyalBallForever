@@ -5,3 +5,8 @@
 - Plan for a deterministic headless simulation separated from tactics, presentation, gamepad / keyboard polling and sound. Use world units for physics, projected coordinates for pixel art and a separate resolution-independent menu layer.
 - Visual direction is an urban rooftop night league with deep indigo, teal, floodlit cyan and a signature yellow. Original clubs and art.
 - Next milestones are match mechanics, tactical AI, player art, stadium, presentation, audio, tuning and delivery. No playable build yet. Tests and balance results will be logged here.
+
+## Match simulation
+- Implemented 60 Hz player motion, independent ball with 120 Hz frame collisions, dribble touches, pass targeting, switching, charge, tackle, evasion, first touches, saves, possession statistics and match phases. Two 150-second halves followed by golden goal if level. Kick-ins keep play fast.
+- Build passes. Nine tests pass for direction changes, line crossings, frame impacts, restarts, lob decay, through balls, interceptions, shot power and golden goal. First test exposed a defender in the shot lane so coverage now separates clean shots and contested dribbles.
+- Remaining work starts with AI decisions. Human input currently uses a typed command object, with browser bindings still to come.
