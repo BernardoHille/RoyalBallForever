@@ -202,6 +202,10 @@ function side(m: Match, team: Team) {
 }
 
 export function coach(m: Match) {
+  if (m.drill) {
+    keeper(m, m.players[7], m.level)
+    return
+  }
   side(m, 0)
   side(m, 1)
 }

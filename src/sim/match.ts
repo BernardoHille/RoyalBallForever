@@ -41,6 +41,9 @@ export class Match {
   score = [0, 0]
   tally = [stats(), stats()]
   events: GameEvent[] = []
+  drill = false
+  attempts = 0
+  outcome = ''
   phase: Phase = 'intro'
   wait = 0
   age = 0
@@ -52,6 +55,8 @@ export class Match {
   pending: Kick | null = null
   buffer = 0
   pendingPower = 0
+  shotAim = 0
+  aimTime = 0
   possession: Team = 0
   serving: Team = 0
   restart: Restart = 'Kickoff'
@@ -108,7 +113,7 @@ export class Match {
     this.restart = kind
     this.wait = kind === 'Kickoff' ? 1.05 : 0.85
     this.b = { ...ball(), x, y }
-    this.manual = this.charge = this.buffer = 0
+    this.manual = this.charge = this.buffer = this.aimTime = 0
     this.pending = null
     const d = this.dir(team)
     for (const p of this.players) {
@@ -154,6 +159,39 @@ export class Match {
     this.select(team === 0 ? taker : this.nearest(0, this.b))
     if (kind === 'Corner') this.tally[team].corners++
   }
+  spot() {
+    this.drill = true
+    this.outcome = ''
+    const [x, y] = [
+      [21, 0],
+      [20, -7],
+      [20, 7],
+      [16, 0],
+      [23, -4],
+    ][this.attempts % 5]
+    this.setup('Free kick', 0, x, y)
+    this.wait = 0.65
+    for (const p of this.players) {
+      if (p.id === 6 || p.id === 7) continue
+      p.x = -27 + p.team * 5
+      p.y = 4 * p.role - 12
+      p.target = { x: p.x, y: p.y }
+    }
+    this.b.owner = this.b.last = this.active = 6
+    const p = this.players[6]
+    p.dir = unit(X - x, -y)
+    p.x = x - p.dir.x * 0.62
+    p.y = y - p.dir.y * 0.62
+    this.players[7].x = 31.7
+    this.players[7].y = y * 0.13
+  }
+  finishAttempt(outcome: string) {
+    this.attempts++
+    this.outcome = outcome
+    this.phase = 'goal'
+    this.wait = 1.85
+    if (outcome !== 'Goal') this.emit('whistle')
+  }
   resume() {
     if (this.phase === 'intro') {
       this.phase = 'restart'
@@ -164,6 +202,13 @@ export class Match {
       for (const p of this.players) p.stamina = Math.min(1, p.stamina + 0.5)
       this.setup('Kickoff', this.half === 2 ? 1 : 0, 0, 0)
     } else if (this.phase === 'goal') {
+      if (this.drill) {
+        if (this.attempts >= 5) {
+          this.phase = 'end'
+          this.emit('final')
+        } else this.spot()
+        return
+      }
       if (this.half === 3) {
         this.phase = 'end'
         this.emit('final')
@@ -284,7 +329,7 @@ export class Match {
     this.emit('skill', p)
   }
   input(c: Command) {
-    if (c.switch && this.b.owner !== this.active) {
+    if (!this.drill && c.switch && this.b.owner !== this.active) {
       this.select(
         this.nearest(0, { x: this.b.x + this.b.vx * 0.18, y: this.b.y + this.b.vy * 0.18 }, this.active),
       )
@@ -295,8 +340,12 @@ export class Match {
     const moving = length(c.x, c.y) > 0.12
     const dir = moving ? unit(c.x, c.y) : p.dir
     if (c.tackle && !owns) this.tackle(p, moving ? dir : unit(this.b.x - p.x, this.b.y - p.y))
-    if (c.skill && owns) this.skill(p, dir)
+    if (!this.drill && c.skill && owns) this.skill(p, dir)
     p.target = { x: p.x + c.x * 4, y: p.y + c.y * 4 }
+    if (this.drill) {
+      p.target = { x: p.x, y: p.y }
+      p.pace = 0
+    }
     p.pace = c.sprint
     if (c.pressure && !owns && this.possession !== 0) {
       p.target = { x: this.b.x + this.b.vx * 0.45, y: this.b.y + this.b.vy * 0.45 }
@@ -305,10 +354,15 @@ export class Match {
       const lead = clamp(dist(p, this.b) / 22, 0, 0.33)
       p.target = { x: this.b.x + this.b.vx * lead, y: this.b.y + this.b.vy * lead }
     }
+    this.aimTime -= DT
+    if ((c.shoot || c.release) && Math.abs(c.y) > 0.24) {
+      this.shotAim = Math.sign(c.y)
+      this.aimTime = 0.11
+    }
     if (c.shoot && (owns || dist(this.b, p) < 4)) this.charge = clamp(this.charge + DT / 0.76, 0, 1)
     const action: Kick | null =
       c.release || this.charge === 1 ? 'shot' : c.pass ? 'pass' : c.through ? 'through' : c.lob ? 'lob' : null
-    if (action) {
+    if (action && (!this.drill || action === 'shot')) {
       this.pending = action
       this.buffer = 0.21
       this.pendingPower = this.charge
@@ -318,10 +372,7 @@ export class Match {
       const kind = this.pending
       if (kind === 'shot') {
         const power = Math.max(0.12, this.pendingPower)
-        const y =
-          moving && Math.abs(c.y) > 0.24
-            ? Math.sign(c.y) * (2.3 + power * 1.03)
-            : clamp(-p.y * 0.2, -2.6, 2.6)
+        const y = this.aimTime > 0 ? this.shotAim * (2.3 + power * 1.03) : clamp(-p.y * 0.2, -2.6, 2.6)
         this.kick(p, kind, { x: X * this.dir(0), y }, power)
       } else {
         const target = this.receiver(p, moving ? dir : { x: this.dir(0), y: 0 }, kind)
@@ -464,6 +515,13 @@ export class Match {
   boundary() {
     const b = this.b,
       t = this.players[b.last].team
+    if (
+      this.drill &&
+      (Math.abs(b.y) > Y || b.x < 10 || b.owner === 7 || (b.owner === -1 && (b.flight > 2 || b.last === 7)))
+    ) {
+      this.finishAttempt(b.last === 7 ? 'Saved' : 'Wide')
+      return true
+    }
     if (Math.abs(b.x) > X + 0.13) {
       const attacking: Team = b.x * this.dir(0) > 0 ? 0 : 1
       const side = Math.sign(b.x)
@@ -476,7 +534,9 @@ export class Match {
         b.owner = -1
         for (const p of this.teams[attacking]) this.animate(p, 'cheer', 3.5)
         this.emit('goal', b, 1, attacking)
-      } else if (t === attacking) this.setup('Goal kick', other(t), side * (X - 4), 0)
+        if (this.drill) this.finishAttempt('Goal')
+      } else if (this.drill) this.finishAttempt('Wide')
+      else if (t === attacking) this.setup('Goal kick', other(t), side * (X - 4), 0)
       else this.setup('Corner', other(t), side * (X - 0.3), Math.sign(b.y || 1) * (Y - 0.3))
       return true
     }
@@ -493,6 +553,10 @@ export class Match {
     const b = this.b
     if (this.phase === 'end') return
     if (this.phase === 'goal') {
+      if (this.drill && this.outcome !== 'Goal') {
+        if (this.wait <= 0) this.resume()
+        return
+      }
       travel(b, DT * (this.wait > 2.1 ? 0.33 : 1))
       if (net(b)) this.emit('net')
       if (this.wait <= 0) this.resume()
@@ -503,7 +567,10 @@ export class Match {
       return
     }
     if (this.phase === 'restart') {
-      if (this.wait > 0) return
+      const ready = c.pass || c.through || c.lob || c.shoot || c.release || c.skill || length(c.x, c.y) > 0.12
+      const ours = !this.demo && this.serving === 0
+      if (this.wait > 0 && (!ours || this.wait > 0.32 || !ready)) return
+      if (ours && !ready && this.wait > -2.5 && !this.drill) return
       this.phase = 'play'
       this.emit('whistle')
     }

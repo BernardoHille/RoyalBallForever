@@ -137,7 +137,8 @@ export class Arena {
     if (targetZoom === 1 && Math.abs(1 - this.zoom) < 0.009) this.zoom = 1
     const bound = 710 - 384 / this.zoom
     this.x = mix(this.x, intro ? OX : clamp(px(targetX, targetY), OX - bound, OX + bound), ease)
-    this.y = mix(this.y, intro ? OY - 79 : OY - 46 + targetY * 5.15, ease)
+    this.y = mix(this.y, intro ? OY - 55 : OY - 46 + targetY * 5.15, ease)
+    this.y = Math.max(this.y, 216 / this.zoom + 2)
     this.shock *= 0.85
     this.net *= 0.934
     for (const a of this.sparks) {
@@ -157,7 +158,7 @@ export class Arena {
       t = m.age,
       b = m.b
     const a = this.teams.map((id) => clubs[id].kit[0])
-    const party = m.phase === 'goal'
+    const party = m.phase === 'goal' && (!m.drill || m.outcome === 'Goal')
     g.save()
     const dx = Math.round((this.rng() - 0.5) * this.shock),
       dy = Math.round((this.rng() - 0.5) * this.shock)

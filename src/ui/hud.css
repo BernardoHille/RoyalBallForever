@@ -1,0 +1,196 @@
+.hud {
+  pointer-events: none;
+  text-transform: uppercase;
+  color: #fff;
+}
+.bug,
+.bug > div,
+.bug > b,
+.lower,
+#guide,
+#pause,
+.restartlabel,
+.goalcard span,
+.versus {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #110e2df2;
+}
+.bug,
+.lower,
+#guide,
+#pause,
+#map {
+  position: absolute;
+  filter: drop-shadow(0 0.19cqw 0.15cqw #0c123339);
+}
+.bug {
+  left: 2.7%;
+  top: 4%;
+  font: 700 1.72cqw/1 var(--narrow);
+  height: 3.25cqw;
+  transform: skew(-6deg);
+}
+.bug > div {
+  gap: 0.6cqw;
+  padding: 0 0.93cqw;
+  height: 100%;
+  border-bottom: 0.24cqw solid;
+}
+.bug .crest {
+  width: 2.2cqw;
+  height: 2.2cqw;
+}
+.bug > b {
+  background: var(--gold);
+  color: var(--ink);
+  font: 400 1.84cqw/1 var(--display);
+  height: 100%;
+  width: 5.8cqw;
+  letter-spacing: 0.03em;
+  white-space: pre;
+}
+.bug span {
+  font: 700 1.32cqw/1 'Space Grotesk';
+  padding: 0 0.8cqw;
+  white-space: pre;
+}
+#pause {
+  pointer-events: auto;
+  right: 2.6%;
+  top: 4%;
+  padding: 0.74cqw;
+  font-size: 1.5cqw;
+  border-radius: 0.24cqw;
+}
+#pause:hover {
+  background: var(--gold);
+  color: var(--ink);
+}
+.lower {
+  left: 2.7%;
+  bottom: 4%;
+  padding: 0.55cqw 1.02cqw;
+  gap: 0.75cqw;
+  border-left: 0.4cqw solid var(--club);
+  transform: skew(-6deg);
+}
+.lower > .crest {
+  font-size: 2.95cqw;
+}
+.lower strong {
+  font: 700 1.73cqw/1 var(--narrow);
+  letter-spacing: 0.02em;
+}
+.lower span {
+  font: 700 1.15cqw/1 var(--narrow);
+  color: #c4bddd;
+}
+.bar {
+  width: 9.6cqw;
+  height: 0.36cqw;
+  background: #494264;
+  margin-top: 0.34cqw;
+}
+.bar > i {
+  height: 100%;
+  display: block;
+}
+#map {
+  width: 12cqw;
+  left: 44%;
+  bottom: 2.95%;
+  background: #0d16378f;
+  border-radius: 0.2cqw;
+}
+#guide {
+  right: 2.65%;
+  bottom: 4%;
+  font: 700 1.08cqw 'Space Grotesk';
+  padding: 0.67cqw 1cqw;
+  white-space: pre;
+  text-transform: none;
+}
+#guide:empty {
+  display: none;
+}
+#call {
+  display: grid;
+  place-items: center;
+}
+#call.intro,
+#call.interval {
+  background: linear-gradient(0deg, #0b0a2560, transparent 60%);
+}
+.introcard,
+.goalcard,
+.restartlabel {
+  position: absolute;
+  bottom: 21%;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  text-align: center;
+  animation: enter 0.24s ease-out both;
+  transform: skew(-6deg);
+}
+.introcard em,
+.restartlabel {
+  background: var(--gold);
+  padding: 0.46cqw 2.25cqw;
+  font: 900 1.56cqw/1.25 var(--narrow);
+  color: var(--ink);
+  letter-spacing: 0.04em;
+}
+.versus {
+  padding: 1.1cqw 2.65cqw;
+  gap: 1.6cqw;
+  font: 400 2.92cqw var(--display);
+}
+.versus b {
+  color: var(--gold);
+  font-weight: 400;
+}
+.versus .crest {
+  font-size: 4.25cqw;
+}
+.introcard small {
+  background: var(--pink);
+  font: 700 1.3cqw var(--narrow);
+  letter-spacing: 0.045em;
+  padding: 0.4cqw 1.5cqw;
+}
+.restartlabel {
+  bottom: 18%;
+  flex-direction: row;
+  padding: 0 0 0 1.42cqw;
+  font-size: 1.5cqw;
+}
+.restartlabel span {
+  background: var(--ink);
+  color: white;
+  padding: 0.53cqw 1.4cqw;
+  margin-left: 1.4cqw;
+}
+.goalcard {
+  bottom: 22%;
+  transform: skew(-9deg) rotate(-5deg);
+  filter: drop-shadow(0.3cqw 0.35cqw 0 #0b0724);
+}
+.goalcard strong {
+  font: 400 7.3cqw/1.1 var(--display);
+  color: var(--gold);
+  text-shadow: 0.23cqw 0.3cqw var(--pink);
+}
+.goalcard span {
+  font: 700 1.76cqw var(--narrow);
+  gap: 0.72cqw;
+  padding: 0.42cqw 2cqw;
+}
+.goalcard .crest {
+  font-size: 2.34cqw;
+}
+.hud:has(#call:is(.intro, .interval)) :is(.lower, #map, #guide, .bug) {
+  display: none;
+}

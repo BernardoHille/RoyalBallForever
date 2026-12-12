@@ -25,3 +25,8 @@
 - Procedural rooftop ground with perspectival markings, turf, stencils, tiered stands, neon boards, towers, skyline, crowd motions and waving flags. Added projected goal mesh, impact ripples, shadows, ball trail, particles, smooth framing and celebration zoom.
 - Inspected kickoff, passing and goalmouth frames in headless Chrome. Rebuilt blocky side fences, widened the intro, corrected mirrored lettering and returned the broadcast zoom to native pixels at low speeds. Build passes.
 - Next wire menu flows, controls, scoreboard and practice, then sound and extended playtesting.
+
+## Playable client
+- Responsive 16:9 menus, selection and persistent options, keyboard and standard gamepad, HUD, minimap, halftime, goal cards, results, pause and rematch. Training includes untimed practice and five keeper attempts.
+- Chrome walkthrough exposed a controls grid class collision, soft kit previews and a black strip above the intro. Corrected all three and reinspected. Added a grace period on restarts, plus 110 ms shot-aim memory. Practice and analog tests pass.
+- Sound settings are wired to storage. Next synthesize music and match sounds, then run deeper browser and gameplay checks. No hardware gamepad tested yet.
