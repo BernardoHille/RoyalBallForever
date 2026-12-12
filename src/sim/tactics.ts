@@ -133,13 +133,25 @@ function shape(m: Match, p: Player, attacking: boolean) {
   let x = (attacking ? attack : defend)[role] + bx * (role < 3 ? 0.46 : 0.62)
   let y = lanes[role] * sign * (attacking ? 1 : 0.76) + b.y * 0.24
   if (attacking) {
+    if (p.overlap && p.overlap.until > m.age) {
+      p.target = { x: sign * Math.min(28, p.x * sign + 8), y: p.overlap.y }
+      p.pace = 1
+      return
+    }
     if (m.owner && m.protectedKeeper(m.owner)) {
       p.target = { x: sign * [-32, -22, -22, -11, -14, -11, 3][role], y: lanes[role] * sign * 1.15 }
       p.pace = 0.65
       return
     }
     // Diagonal forward runs, near-side passing triangle, far winger cuts in.
-    if (role === 6) y = b.y * -0.26 + 4 * Math.sin(m.age * 0.84)
+    if (role === 6) {
+      y = b.y * -0.26 + 4 * Math.sin(m.age * 0.84)
+      if (bx > 14 && Math.abs(b.y) > 6) {
+        // Attack the front post. Leave the back post to the far winger.
+        x = 26 + 1.6 * Math.sin(m.age * 0.84)
+        y = Math.sign(b.y) * 2.8
+      }
+    }
     if (role === 3 || role === 5) {
       if (bx > 14) {
         y *= b.y * y < 0 ? 0.39 : 0.72

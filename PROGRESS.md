@@ -66,3 +66,8 @@
 - Direction now influences switching between nearby defenders. A buffered pass or shot retains its original aim. Context separates a one-touch cross from a slide on the shared Square button. Opening hints adapt when possession turns over.
 - Added a pause on controller loss and a keyboard fallback if the embedding page blocks the Gamepad API. Tested both browser paths in addition to all existing production checks. All 29 tests pass.
 - In 60 scripted 7v7 matches no play stalled, but repeatedly passing toward the middle under pressure produced fewer shots than direct running. Next review lanes and receiving pressure, then celebration and stadium visuals.
+
+## Give-and-go play
+- Pass traces showed receivers continuing into the defender's reach. Added a check toward a marked player's safer foot for short passes, and an attacking channel run after sprint + pass. Wide runs into the box now split the near and far posts.
+- The Pro pass-heavy command script completed 359/564 passes across five fixtures (previously 271/500), with 16 shots vs 13 before. The mixed script took 33 vs 27 shots. Actual results depend heavily on timing and aim.
+- 31 tests pass, including checks for the return run, loss of possession and safe-side reception. All 90 seeded CPU fixtures completed. The Pro vs Pro set split 14–16, with 121–117 goals. Next refine supporters behind the goals and player reactions.

@@ -161,6 +161,7 @@ export class Match {
       }
       p.vx = p.vy = p.held = p.anim = p.ban = p.cool = p.think = p.decision = p.react = p.pace = 0
       p.motion = 'run'
+      p.overlap = undefined
       p.target = { x: p.x, y: p.y }
       p.dir = { x: s, y: 0 }
     }
@@ -243,7 +244,11 @@ export class Match {
     const b = this.b
     if (b.kind && b.kind !== 'shot' && p.id !== b.last && this.players[b.last].team === p.team)
       this.tally[p.team].complete++
-    if (p.team !== this.possession) this.manual = 0
+    if (p.team !== this.possession) {
+      this.manual = 0
+      for (const runner of this.teams[this.possession]) runner.overlap = undefined
+    }
+    p.overlap = undefined
     this.possession = p.team
     b.owner = b.last = p.id
     b.receiver = -1
@@ -312,6 +317,16 @@ export class Match {
       const dt = clamp(r / 23, 0.2, 1.25) * (through ? 0.17 : lob ? 0.43 : 0.75)
       tx = clamp(target.x + target.vx * dt + d * lead, -X + 1, X - 1)
       ty = clamp(target.y + target.vy * dt, -Y + 1, Y - 1)
+      if (kind === 'pass') {
+        // A marked runner checks back to meet a short ball on the safe foot.
+        const marker = this.nearest(other(p.team), { x: tx, y: ty })
+        const gap = dist(marker, { x: tx, y: ty })
+        const check = clamp((6.5 - gap) / 4.5, 0, 1) * clamp((r - 2.5) / 4, 0, 1)
+        const away = unit(target.x - marker.x, target.y - marker.y)
+        const back = unit(b.x - target.x, b.y - target.y)
+        tx = clamp(mix(tx, target.x + away.x * 1.5 + back.x * 1.75, check), -X + 1, X - 1)
+        ty = clamp(mix(ty, target.y + away.y * 1.5 + back.y * 1.75, check), -Y + 1, Y - 1)
+      }
     }
     const delta = unit(tx - b.x, ty - b.y)
     const range = length(tx - b.x, ty - b.y)
@@ -321,8 +336,8 @@ export class Match {
         ? clamp(6 + range * 0.61, 8, 35)
         : kind === 'through'
           ? clamp(11.5 + range * 0.49, 11, 31)
-          : clamp(12.5 + range * 0.6, 11, 32)
-    b.meet = target && (lob || kind === 'through') ? { x: tx, y: ty } : undefined
+          : clamp(14.2 + range * 0.65, 12, 34)
+    b.meet = target ? { x: tx, y: ty } : undefined
     b.owner = -1
     b.receiver = target?.id ?? -1
     b.flight = 0
@@ -344,6 +359,12 @@ export class Match {
     p.ban = 0.27
     p.held = 0
     p.think = 0
+    if (kind === 'pass' && target && p.pace > 0.7 && p.role >= 3 && p.x * d < 23 && p.stamina > 0.16) {
+      // Sprint + pass sends the passer through the unoccupied channel for a return.
+      const marker = this.nearest(other(p.team), p)
+      const y = clamp(p.y + (marker.y > p.y ? -4 : 4), -15.5, 15.5)
+      p.overlap = { until: this.age + 1.92, y }
+    }
     this.animate(p, 'kick', shot ? 0.32 : 0.24)
     if (shot) this.tally[p.team].shots++
     else this.tally[p.team].passes++

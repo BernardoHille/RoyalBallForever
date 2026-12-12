@@ -63,6 +63,7 @@ export type Player = Body & {
   think: number
   decision: number
   react: number
+  overlap?: { until: number; y: number }
 }
 export const player = (id: number): Player => ({
   id,
