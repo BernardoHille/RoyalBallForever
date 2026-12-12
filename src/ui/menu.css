@@ -514,6 +514,9 @@ kbd {
   height: 4.35cqw;
   font-size: 1.43cqw;
 }
+.controls div {
+  height: 3.81cqw;
+}
 .controls span {
   width: 45%;
 }
@@ -598,4 +601,13 @@ kbd {
   .motes {
     display: none;
   }
+}
+.fulltime {
+  background: var(--gold);
+  color: var(--ink);
+  font: 900 1.3cqw var(--narrow);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding: 0.2cqw;
+  text-align: center;
 }

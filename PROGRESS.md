@@ -50,3 +50,8 @@
 - Isolated 576 unopposed deliveries across three kick types, four distances, two initial movement states and 24 angles. Previously a moving receiver ran underneath 14–25 m lobs. The flight calculation now accounts for drag and runners move to the drop or into the through lane.
 - All 576 cases now reach the intended player. Added these to the suite (22 tests total). Contested passes still allow blocks and takeaways.
 - Added cross landing marks, richer foreground terraces in the wide view and a higher-contrast radar. Rechecked live goalmouth and stadium frames. A production build passes.
+
+## Skills, corners and the final whistle
+- Added a recoverable rainbow flick (U or right stick), visible feint spin and a marker-clearance test. Revised control layout. The second scripted real-time match reached full time 2–5 with the keeper fixes and replays active. Rematch passed. Captured video and stereo game audio. This run preceded the landing-marker changes.
+- Across 90 fixtures, too few deflections went behind (five corners). Keepers can now tip fast shots around the post and AI corners use a cross. Follow-up 45 fixtures produced 92 corners. Added brief stoppage time for a shot in flight.
+- The buzzer-beater test exposed a phantom post for shots exactly at y = 0. Use an explicit choice of left/right post. Verified both ends and the full-time winner. 26 tests pass. Next package offline play, documentation, final screenshots and repeat production checks.

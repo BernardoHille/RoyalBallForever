@@ -36,7 +36,7 @@ export function frame(b: Ball) {
   const side = Math.sign(b.x)
   const dx = b.x - side * X
   if (Math.abs(dx) > 0.28) return false
-  const post = Math.sign(b.y) * GOAL
+  const post = b.y < 0 ? -GOAL : GOAL
   const bar = b.z + 0.13 > BAR - 0.29 && Math.abs(b.y) < GOAL
   const dy = bar ? b.z + 0.13 - BAR : b.y - post
   if (!bar && b.z > BAR) return false

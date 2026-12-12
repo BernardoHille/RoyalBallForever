@@ -110,7 +110,7 @@ try {
   await key('m')
   await key('Escape')
   await click(3)
-  assert.equal(await page.locator('.controls kbd').count(), 12)
+  assert.equal(await page.locator('.controls kbd').count(), 14)
   await key('Escape')
   await btn(9)
   await wait('.hud')

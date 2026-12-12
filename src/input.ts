@@ -34,6 +34,7 @@ const keys: Record<string, string> = {
   KeyL: 'shoot',
   KeyQ: 'switch',
   KeyR: 'skill',
+  KeyU: 'flick',
   KeyE: 'tackle',
   Space: 'pressure',
   KeyP: 'pause',
@@ -73,6 +74,7 @@ export class Input {
   released = new Set<string>()
   device: 'pad' | 'keys' = 'keys'
   axis = { x: 0, y: 0 }
+  rightStick = false
   trigger = 0
   queue: Nav[] = []
   navStick = ''
@@ -103,6 +105,7 @@ export class Input {
     this.clear()
     this.axis = { x: 0, y: 0 }
     this.trigger = 0
+    this.rightStick = false
   }
   edge(action: string) {
     this.pressed.add(action)
@@ -143,6 +146,12 @@ export class Input {
     this.pad = next
     this.axis = stick(controller.axes[0] || 0, controller.axes[1] || 0)
     this.trigger = controller.buttons[7]?.value || 0
+    const right = length(controller.axes[2] || 0, controller.axes[3] || 0)
+    if (right > 0.72 && !this.rightStick) {
+      this.rightStick = true
+      this.pressed.add('flick')
+      this.device = 'pad'
+    } else if (right < 0.3) this.rightStick = false
     const { x, y } = this.axis
     if (length(x, y) > 0.12 || this.trigger > 0.2) this.device = 'pad'
     const nav = Math.abs(x) > Math.abs(y) ? (x > 0 ? 'right' : 'left') : y > 0 ? 'down' : 'up'
@@ -173,6 +182,7 @@ export class Input {
       through: hit('through'),
       lob: hit('lob'),
       skill: hit('skill'),
+      flick: hit('flick'),
       switch: hit('switch'),
       tackle: hit('tackle'),
       pressure: down('pressure'),

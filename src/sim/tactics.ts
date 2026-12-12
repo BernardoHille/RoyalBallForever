@@ -49,6 +49,14 @@ function outlet(m: Match, p: Player, level: Level) {
 }
 function carry(m: Match, p: Player, level: Level) {
   const sign = m.dir(p.team)
+  if (m.restart === 'Corner' && m.serving === p.team && m.sinceRestart < 0.64) {
+    p.target = { x: p.x, y: p.y }
+    if (p.held > 0.24) {
+      const striker = m.teams[p.team][6]
+      m.kick(p, 'lob', striker, 0, striker)
+    }
+    return
+  }
   const goal = { x: X * sign, y: 0 }
   const q = m.nearest(other(p.team), p, -1, true)
   const gap = dist(p, q)
@@ -196,7 +204,7 @@ function side(m: Match, team: Team) {
       keeper(m, p, level)
       continue
     }
-    if(m.meetPass(p))continue
+    if (m.meetPass(p)) continue
     p.think -= DT
     if (p.think > 0) continue
     p.think = delay[level] * (0.72 + m.rng() * 0.53)

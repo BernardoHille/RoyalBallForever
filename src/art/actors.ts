@@ -259,8 +259,20 @@ function sprite(
 export function actor(g: Pen, p: Player, x: number, y: number, club: number, time: number, scale = 1) {
   const speed = length(p.vx, p.vy)
   const frame = Math.floor((p.motion === 'run' ? p.stride : time * 1.6) * 8) % 8
-  const view = p.motion === 'cheer' ? 1 : Math.abs(p.dir.y) > 0.49 ? Math.sign(p.dir.y) : 0
-  const flip = p.motion === 'dive' ? p.dir.y < 0 : p.dir.x < 0 && view !== -1
+  const spin = p.motion === 'skill' ? Math.round(p.anim * 13) % 4 : -1
+  const view =
+    spin >= 0
+      ? spin === 1
+        ? -1
+        : spin === 3
+          ? 1
+          : 0
+      : p.motion === 'cheer'
+        ? 1
+        : Math.abs(p.dir.y) > 0.49
+          ? Math.sign(p.dir.y)
+          : 0
+  const flip = spin >= 0 ? spin === 2 : p.motion === 'dive' ? p.dir.y < 0 : p.dir.x < 0 && view !== -1
   const image = sprite(club, p.role, p.team, p.motion, frame, view, speed > 0.5, speed > 6.2)
   g.save()
   g.translate(Math.round(x), Math.round(y))

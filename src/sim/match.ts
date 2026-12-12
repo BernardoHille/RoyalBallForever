@@ -60,6 +60,7 @@ export class Match {
   aimTime = 0
   possession: Team = 0
   serving: Team = 0
+  sinceRestart = 0
   restart: Restart = 'Kickoff'
   scorer = 6
   scored: Team = 0
@@ -117,6 +118,7 @@ export class Match {
   setup(kind: Restart, team: Team, x: number, y: number) {
     this.phase = 'restart'
     this.serving = this.possession = team
+    this.sinceRestart = 0
     this.restart = kind
     this.wait = kind === 'Kickoff' ? 1.05 : 0.85
     this.b = { ...ball(), x, y }
@@ -373,6 +375,32 @@ export class Match {
     p.pace = 1
     return true
   }
+  flick(p: Player, dir: Point) {
+    if (p.cool > 0 || p.anim > 0 || !p.role || p !== this.owner || p.stamina < 0.12) return
+    const b = this.b
+    p.dir = dir
+    p.cool = 1.65
+    p.stamina -= 0.12
+    this.animate(p, 'skill', 0.26)
+    const marker = this.nearest(other(p.team), p)
+    const side = (marker.x - p.x) * dir.y - (marker.y - p.y) * dir.x >= 0 ? 1 : -1
+    const step = unit(dir.x - dir.y * side * 0.74, dir.y + dir.x * side * 0.74)
+    p.vx = step.x * 9.6
+    p.vy = step.y * 9.6
+    // A loose, recoverable rainbow. The player has to run onto it.
+    p.ban = 0.46
+    b.owner = -1
+    b.receiver = p.id
+    b.last = p.id
+    b.meet = undefined
+    b.kind = null
+    b.flight = 0
+    b.vx = dir.x * 8.7
+    b.vy = dir.y * 8.7
+    b.vz = 7.1
+    b.z = 0.12
+    this.emit('skill', p, 1.3)
+  }
   input(c: Command) {
     if (!this.drill && c.switch && this.b.owner !== this.active) {
       this.select(
@@ -385,7 +413,8 @@ export class Match {
     const moving = length(c.x, c.y) > 0.12
     const dir = moving ? unit(c.x, c.y) : p.dir
     if (!this.drill && c.tackle && !owns) this.tackle(p, moving ? dir : unit(this.b.x - p.x, this.b.y - p.y))
-    if (!this.drill && c.skill && owns) this.skill(p, dir)
+    if (!this.drill && c.flick && owns) this.flick(p, dir)
+    else if (!this.drill && c.skill && owns) this.skill(p, dir)
     p.target = { x: p.x + c.x * 4, y: p.y + c.y * 4 }
     if (this.drill) {
       p.target = { x: p.x, y: p.y }
@@ -410,6 +439,16 @@ export class Match {
       p.target = { x: this.b.x + this.b.vx * lead, y: this.b.y + this.b.vy * lead }
     }
     this.meetPass(p, c)
+    if (
+      this.b.receiver === p.id &&
+      !this.b.kind &&
+      this.b.owner < 0 &&
+      this.b.flight < 1 &&
+      p.motion !== 'skill'
+    ) {
+      const b = this.b
+      p.target = { x: b.x + b.vx * 0.4 + c.x, y: b.y + b.vy * 0.4 + c.y }
+    }
     this.aimTime -= DT
     if ((c.shoot || c.release) && Math.abs(c.y) > 0.24) {
       this.shotAim = Math.sign(c.y)
@@ -584,6 +623,13 @@ export class Match {
     if ((opp && p.role && speed > 17) || (save && speed > 21 && this.rng() < 0.55)) {
       b.vx = this.dir(p.team) * speed * (0.16 + 0.21 * this.rng())
       b.vy = (b.y > p.y ? 1 : -1) * speed * (0.25 + 0.32 * this.rng())
+      // A fully stretched keeper can tip a fast shot around the post.
+      if (save && !this.drill && p.motion === 'dive' && Math.abs(b.y) > 1.25 && this.rng() < 0.47) {
+        const clearance = GOAL + 0.95 - Math.abs(b.y)
+        const depth = X - Math.abs(b.x)
+        b.vy = Math.sign(b.y) * speed * 0.56
+        b.vx = -this.dir(p.team) * Math.abs(b.vy) * clamp(depth / clearance, 0.08, 0.62)
+      }
       b.vz = 2 + this.rng() * 3
       b.last = p.id
       b.kind = null
@@ -628,6 +674,11 @@ export class Match {
     }
     return false
   }
+  finishPeriod() {
+    this.phase = this.half === 1 || this.score[0] === this.score[1] ? 'interval' : 'end'
+    this.wait = 4.8
+    this.emit('final')
+  }
   step(c: Command = idle) {
     this.events.length = 0
     this.age += DT
@@ -649,6 +700,10 @@ export class Match {
       return
     }
     if (!c.shoot && !c.release) this.fired = false
+    if (this.phase === 'restart' && !this.training && this.half < 3 && this.elapsed >= HALF) {
+      this.finishPeriod()
+      return
+    }
     if (this.phase === 'restart') {
       const ready = c.pass || c.through || c.lob || c.shoot || c.release || c.skill || length(c.x, c.y) > 0.12
       const ours = !this.demo && this.serving === 0
@@ -664,11 +719,12 @@ export class Match {
       this.phase = 'play'
       this.emit('whistle')
     }
+    this.sinceRestart += DT
     this.elapsed += DT
-    if (!this.training && this.half < 3 && this.elapsed >= HALF) {
-      this.phase = this.half === 1 || this.score[0] === this.score[1] ? 'interval' : 'end'
-      this.wait = 4.8
-      this.emit('final')
+    // Allow a shot already in flight to finish before blowing for time.
+    const lastKick = b.kind === 'shot' && b.owner < 0 && b.flight < 1.55 && this.elapsed < HALF + 1.55
+    if (!this.training && this.half < 3 && this.elapsed >= HALF && !lastKick) {
+      this.finishPeriod()
       return
     }
     this.manual -= DT

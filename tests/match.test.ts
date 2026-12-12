@@ -157,3 +157,57 @@ test('shot curve mirrors between ends', () => {
   assert.equal(m.b.x, -n.b.x)
   assert.equal(m.b.y, n.b.y)
 })
+
+test('a rainbow can clear a marker, then be collected in stride', () => {
+  const m = live()
+  m.players[13].x = m.players[13].target.x = 3.8
+  m.step({ ...idle, flick: true, x: 1, sprint: 1 })
+  assert.equal(m.b.owner, -1)
+  for (let i = 0; i < 30; i++) m.step({ ...idle, x: 1, sprint: 1 })
+  assert.ok(m.b.z > 1.5)
+  for (let i = 0; i < 30; i++) m.step({ ...idle, x: 1, sprint: 1 })
+  assert.equal(m.b.owner, 6)
+  assert.ok(m.players[6].x > 5.5)
+  assert.ok(m.players[6].cool > 0)
+})
+
+test('a diving keeper tips a wide strike behind for a corner', () => {
+  const m = live()
+  const keeper = m.players[7]
+  keeper.x = 32
+  keeper.y = 2.2
+  keeper.target = { x: 32, y: 2.2 }
+  m.animate(keeper, 'dive', 0.42)
+  m.rng = () => 0.1
+  Object.assign(m.b, { kind: 'shot', x: 31, y: 2.5, owner: -1, vx: 30, last: 6 })
+  m.collect()
+  assert.equal(m.b.last, 7)
+  assert.equal(m.tally[1].saves, 1)
+  for (let i = 0; i < 90 && m.phase === 'play'; i++) m.step()
+  assert.equal(m.restart, 'Corner')
+  assert.equal(m.serving, 0)
+  assert.equal(m.tally[0].corners, 1)
+})
+test('a strike already airborne at full time can win the game', () => {
+  const m = live()
+  m.half = 2
+  m.elapsed = HALF - 0.001
+  Object.assign(m.b, { kind: 'shot', last: 6, owner: -1, x: -33.45, vx: -25, z: 0.4 })
+  m.step()
+  assert.equal(m.phase, 'play')
+  for (let i = 0; i < 10; i++) m.step()
+  assert.equal(m.phase, 'goal')
+  m.resume()
+  m.step()
+  assert.equal(m.phase, 'end')
+  assert.deepEqual(m.score, [1, 0])
+})
+test('centreline shots never collide with an imaginary third post', () => {
+  for (const side of [-1, 1]) {
+    const m = live()
+    Object.assign(m.b, { owner: -1, x: side * (X - 0.2), y: 0, z: 0.24, vx: side * 29 })
+    assert.equal(frame(m.b), false)
+    m.step()
+    assert.equal(m.phase, 'goal')
+  }
+})

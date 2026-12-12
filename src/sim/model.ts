@@ -25,6 +25,7 @@ export interface Command extends Point {
   switch: boolean
   tackle: boolean
   skill: boolean
+  flick: boolean
 }
 export const idle: Command = {
   x: 0,
@@ -39,6 +40,7 @@ export const idle: Command = {
   switch: false,
   tackle: false,
   skill: false,
+  flick: false,
 }
 export interface Body extends Point {
   vx: number

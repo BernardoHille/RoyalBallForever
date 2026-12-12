@@ -24,7 +24,9 @@ const rows = [
   ['Through ball', 'K', '△'],
   ['Lob / cross', 'I', '□'],
   ['Charge shot', 'Hold L', 'Hold ○'],
-  ['Skill move', 'R', 'R1'],
+  ['Body feint', 'R', 'R1'],
+  ['Rainbow flick', 'U', 'Right stick'],
+  ['Goal replay', 'C', '△'],
   ['Switch player', 'Q', 'L1'],
   ['Slide tackle', 'E', '□'],
   ['Pressure', 'Space', 'L2'],
@@ -58,7 +60,7 @@ function stat(label: string, a: number | string, b: number | string) {
 function results(m: Match, s: Settings) {
   const [a, b] = m.tally
   const poss = Math.round((100 * a.poss) / (a.poss + b.poss || 1))
-  return `<section class="stats">
+  return `<section class="stats">${m.phase === 'end' && !m.drill ? '<div class="fulltime">' + (m.half === 3 ? 'Golden goal' : 'Full time') + '</div>' : ''}
  <div class="scoreline">${crest(s.home)}${clubs[s.home].code} <b>${m.score[0]} ${m.drill ? '/' : '–'} ${m.drill ? 5 : m.score[1]}</b> ${clubs[s.away].code}${crest(s.away)}</div>
  ${
    m.drill
