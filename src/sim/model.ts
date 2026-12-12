@@ -60,12 +60,7 @@ export type Player = Body & {
   pace: number
   think: number
   decision: number
-  plan: Kick | null
-  aim: Point
-  power: number
   react: number
-  burst: number
-  steer: number
 }
 export const player = (id: number): Player => ({
   id,
@@ -87,12 +82,7 @@ export const player = (id: number): Player => ({
   pace: 0,
   think: 0,
   decision: 0,
-  plan: null,
-  aim: { x: 0, y: 0 },
-  power: 0,
   react: 0,
-  burst: 0,
-  steer: 0,
 })
 export interface Ball extends Body {
   z: number

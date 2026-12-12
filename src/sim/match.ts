@@ -130,9 +130,8 @@ export class Match {
         p.y = fy * s * (near ? 0.51 : 0.91) + y * 0.16
         if (dist(p, this.b) < 5) p.x = clamp(x - 6 * d, -31, 31)
       }
-      p.vx = p.vy = p.held = p.anim = p.ban = p.cool = p.think = p.decision = p.burst = p.react = p.pace = 0
+      p.vx = p.vy = p.held = p.anim = p.ban = p.cool = p.think = p.decision = p.react = p.pace = 0
       p.motion = 'run'
-      p.plan = null
       p.target = { x: p.x, y: p.y }
       p.dir = { x: s, y: 0 }
     }
@@ -185,7 +184,6 @@ export class Match {
     b.vy = mix(p.vy, b.vy, 0.17)
     b.z = b.vz = 0
     p.held = p.think = p.decision = 0
-    p.plan = null
     if (!p.role) p.dir = { x: this.dir(p.team), y: 0 }
     if (!p.team) {
       this.select(p)
@@ -252,7 +250,6 @@ export class Match {
     b.z = 0.05
     p.dir = delta
     p.ban = 0.27
-    p.plan = null
     p.held = 0
     p.think = 0
     this.animate(p, 'kick', shot ? 0.32 : 0.24)
@@ -389,13 +386,13 @@ export class Match {
     for (const p of this.teams[other(o.team)]) {
       const sliding = p.motion === 'slide'
       if (p.ban > 0 || p.motion === 'stun' || dist(o, p) > 2.45) continue
-      if (sliding && dist(p, o) < 1.12 && dist(p, b) > 1.26 && p.anim > 0.07) {
+      if (sliding && dist(p, o) < 1.12 && dist(p, b) > 1.57 && p.anim > 0.13) {
         this.tally[p.team].fouls++
         this.emit('whistle', o)
         this.setup('Free kick', o.team, o.x, o.y)
         return
       }
-      if (o.held < 0.15 || dist(p, b) > (sliding ? 1.37 : p.role ? 0.66 : 1.27)) continue
+      if (o.held < 0.22 || dist(p, b) > (sliding ? 1.37 : p.role ? 0.66 : 1.27)) continue
       this.tally[p.team].tackles++
       this.animate(o, 'stun', sliding ? 0.36 : 0.17)
       o.ban = 0.34
@@ -438,7 +435,7 @@ export class Match {
       const keeper = !p.role && p.x * this.dir(p.team) < -22 && Math.abs(p.y) < 11
       const dive = keeper && p.motion === 'dive'
       const r = dist(p, b)
-      const reach = keeper ? (dive ? 1.65 : 1.04) : p.id === b.receiver ? 1.32 : speed > 18 ? 0.68 : 0.91
+      const reach = keeper ? (dive ? 1.65 : 1.04) : p.id === b.receiver ? 1.48 : speed > 18 ? 0.68 : 0.91
       if (r > reach || r >= min || b.z > (keeper ? (dive ? 2.48 : 1.88) : 1.24)) continue
       nearest = p
       min = r

@@ -10,3 +10,8 @@
 - Implemented 60 Hz player motion, independent ball with 120 Hz frame collisions, dribble touches, pass targeting, switching, charge, tackle, evasion, first touches, saves, possession statistics and match phases. Two 150-second halves followed by golden goal if level. Kick-ins keep play fast.
 - Build passes. Nine tests pass for direction changes, line crossings, frame impacts, restarts, lob decay, through balls, interceptions, shot power and golden goal. First test exposed a defender in the shot lane so coverage now separates clean shots and contested dribbles.
 - Remaining work starts with AI decisions. Human input currently uses a typed command object, with browser bindings still to come.
+
+## Tactical layer
+- Added zonal marking, recovery, attack width, diagonal runs, first defender and cover, lane scoring, keeper reactions, and decisions with variable delays and errors. Difficulty uses the same player motion limits.
+- 11 tests and build pass. Nine seeded CPU fixtures completed. Reduced rash slides and improved receiving reach after seeing up to 24 fouls in the first run. Revised range 2–11. Standard fixtures finished 3–0, 1–2 and 2–3 (golden goal). These are AI checks, not human difficulty estimates.
+- Next build the player and pitch renderer. Revisit press timing and frequency of passes after live input tests.
