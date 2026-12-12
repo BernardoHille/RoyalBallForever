@@ -40,3 +40,8 @@
 - Compared straight runs, skills, frequent passing and mixed commands over 60 simulated human-side fixtures per tuning round. Pro mixed play went from 162/474 to 201/371 completed passes in one comparison. The scripts make fixed decisions, so they measure mechanics, not player enjoyment.
 - A live virtual-controller browser run exposed unlimited keeper protection and lost passes queued during dives. Limited protection by time and area, added automatic release and attacker retreat, and retained distribution input until the keeper stands up.
 - Improved passing speed, lane choice, receiver support, shot curvature symmetry, held-shot handling and reaction differences. Red power now risks going over the bar. 18 tests and build pass. Next verify final play balance and give goals a replay option.
+
+## Goal replay and browser verification
+- Added a rolling history of 210 ticks with independent playback, a tighter tracking camera and slow motion at the line. C or Triangle during celebrations, from pause or at full time. Enter or Cross exits.
+- 19 tests pass. The production Playwright suite now covers four viewport sizes, keyboard, virtual standard pad, stored settings, pause on blur, two practice modes, replay, rematch and local-only requests. Fixed a test bug that treated HTTP 304 as an asset failure.
+- First full interactive browser run (scripted pad, earlier keeper rules) reached results and rematch at 59.83 FPS average in 1280 × 720 Chrome. A second run with the keeper fixes, replays and audiovisual capture is underway.

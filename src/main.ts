@@ -1,5 +1,6 @@
 import './ui/menu.css'
 import './ui/hud.css'
+import { Replay } from './art/replay'
 import { Arena } from './art/arena'
 import { Input, type Nav } from './input'
 import { Match } from './sim/match'
@@ -18,6 +19,7 @@ let screen: Screen = 'home',
   cursor = 0,
   previous: Screen = 'home'
 let match: Match | undefined, arena: Arena | undefined, hud: HUD | undefined
+let replay = new Replay()
 let lastPad = false
 const sound = new Sound(settings)
 const input = new Input(() => sound.unlock())
@@ -41,7 +43,7 @@ function render(fresh = false) {
     hud.draw(match!, pad(), idle)
     return
   }
-  root.innerHTML = menu(screen, settings, pad(), match)
+  root.innerHTML = menu(screen, settings, pad(), match, !!replay.clip.length)
   if (!fresh) root.querySelector('.enter')?.classList.remove('enter')
   highlight(cursor)
   if (screen === 'teams') teamArt(settings, performance.now() / 1000)
@@ -53,6 +55,7 @@ function show(next: Screen, index = 0) {
     hud = undefined
     canvas.hidden = true
   }
+  if (arena) replay.stop(arena)
   screen = next
   sound.mix(screen === 'playing')
   cursor = index
@@ -69,6 +72,7 @@ function apply() {
   }
 }
 function start(training = false, drill = false) {
+  replay = new Replay()
   match = new Match(settings.level, training, false, Date.now())
   match.coach = coach
   if (drill) match.spot()
@@ -167,7 +171,32 @@ function confirm() {
       break
   }
 }
+function finishReplay() {
+  if (!arena || !match) return
+  replay.stop(arena)
+  sound.mix(screen === 'playing')
+  arena.draw(match)
+  render()
+}
 function navigate(action: Nav) {
+  if (arena && replay.playing) {
+    if (['back', 'confirm', 'pause', 'cancel', 'replay'].includes(action)) finishReplay()
+    return
+  }
+  if (
+    action === 'replay' &&
+    arena &&
+    match &&
+    (screen === 'result' ||
+      screen === 'pause' ||
+      (screen === 'playing' && match.phase === 'goal' && (!match.drill || match.outcome === 'Goal')))
+  ) {
+    if (replay.start(arena)) {
+      sound.mix(true)
+      root.innerHTML = `<div class="replay"><strong>▶ REPLAY</strong><button data-action="back">${pad() ? '✕' : 'Enter'}   Return</button></div>`
+    }
+    return
+  }
   if (action === 'full') {
     void fullscreen()
     return
@@ -254,15 +283,19 @@ function frame(now: number) {
   const dt = Math.min(0.1, (now - last) / 1000)
   last = now
   input.poll()
-  if (lastPad !== pad() && screen !== 'playing') render()
+  if (!replay.playing && lastPad !== pad() && screen !== 'playing') render()
   for (const action of input.queue.splice(0)) navigate(action)
-  if (screen === 'playing' && match && arena && hud) {
+  if (replay.playing && arena) {
+    input.clear()
+    if (!replay.draw(arena, dt, (e) => sound.play(e))) finishReplay()
+  } else if (screen === 'playing' && match && arena && hud) {
     acc += dt
     const command = input.read()
     let first = true
     while (acc >= DT) {
       acc -= DT
       match.step(first ? command : input.read())
+      replay.record(match)
       input.clear()
       first = false
       for (const event of match.events) {

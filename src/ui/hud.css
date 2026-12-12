@@ -194,3 +194,39 @@
 .hud:has(#call:is(.intro, .interval)) :is(.lower, #map, #guide, .bug) {
   display: none;
 }
+
+.watch {
+  position: absolute;
+  bottom: 3.6%;
+  left: 44%;
+  z-index: 5;
+  font-size: 1.12cqw;
+}
+.watch:hover {
+  color: var(--gold);
+}
+.replay {
+  position: absolute;
+  inset: 0;
+  border-block: 3.5cqw solid var(--ink);
+  pointer-events: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  padding: 1.3cqw 2.6cqw;
+}
+.replay strong,
+.replay button {
+  transform: skew(-8deg);
+  font: 900 1.6cqw var(--narrow);
+  padding: 0.38cqw 1.3cqw;
+  background: var(--gold);
+  color: var(--ink);
+  letter-spacing: 0.04em;
+}
+.replay button {
+  pointer-events: auto;
+  background: var(--ink);
+  color: white;
+  font-size: 1.33cqw;
+}

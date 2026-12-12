@@ -84,8 +84,12 @@ export function navHints(pad: boolean, screen: Screen, muted: boolean) {
  <button data-action="mute" aria-label="Toggle audio">${icon(muted ? 'muted' : 'sound')} ${muted ? 'Muted' : 'Audio'}</button>
  <button data-action="full">${icon('fullscreen')} Fullscreen</button></div></div>`
 }
-export function menu(screen: Screen, s: Settings, pad: boolean, m?: Match) {
-  const footer = navHints(pad, screen, s.muted)
+export function menu(screen: Screen, s: Settings, pad: boolean, m?: Match, canReplay = false) {
+  const footer =
+    navHints(pad, screen, s.muted) +
+    (canReplay && (screen === 'pause' || screen === 'result')
+      ? `<button class="watch" data-action="replay"><kbd>${pad ? '△' : 'C'}</kbd> Replay last goal</button>`
+      : '')
   if (screen === 'home') {
     const symbols = ['play', 'teams', 'training', 'settings', 'controls']
     return `<div class="splash"></div><div class="motes">${Array.from({ length: 27 }, (_, i) => `<i style="left:${(i * 37) % 100}%;animation-delay:-${i * 0.71}s;animation-duration:${4 + (i % 5)}s"></i>`).join('')}</div>

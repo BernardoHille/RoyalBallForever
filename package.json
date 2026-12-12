@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "tsx --test tests/*.test.ts",
-    "simulate": "tsx tests/simulate.ts"
+    "simulate": "tsx tests/simulate.ts",
+    "test:browser": "npm run build && node tests/browser.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

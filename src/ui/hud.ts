@@ -84,27 +84,31 @@ export class HUD {
     }
     const guide = this.get('guide')
     const hint =
-      m.charge > 0.89
-        ? 'Too much power!'
-        : m.owner === p && !p.role && m.protectedKeeper(p)
-          ? pad
-            ? '✕  Pass    □  Clear'
-            : 'J  Pass    I  Clear'
-          : m.drill
+      m.phase === 'goal' && (!m.drill || m.outcome === 'Goal')
+        ? pad
+          ? '△   Replay'
+          : 'C   Replay'
+        : m.charge > 0.89
+          ? 'Too much power!'
+          : m.owner === p && !p.role && m.protectedKeeper(p)
             ? pad
-              ? '↑ ↓  Aim     Hold ○  Shoot'
-              : '↑ ↓  Aim     Hold L  Shoot'
-            : m.training
+              ? '✕  Pass    □  Clear'
+              : 'J  Pass    I  Clear'
+            : m.drill
               ? pad
-                ? 'Share  Reset'
-                : 'T  Reset'
-              : m.elapsed < 7 && m.half === 1
+                ? '↑ ↓  Aim     Hold ○  Shoot'
+                : '↑ ↓  Aim     Hold L  Shoot'
+              : m.training
                 ? pad
-                  ? '✕  Pass     ○  Shoot     R2  Sprint'
-                  : 'J  Pass     L  Shoot     Shift  Sprint'
-                : c.shoot && m.charge
-                  ? '↑ ↓   Aim'
-                  : ''
+                  ? 'Share  Reset'
+                  : 'T  Reset'
+                : m.elapsed < 7 && m.half === 1
+                  ? pad
+                    ? '✕  Pass     ○  Shoot     R2  Sprint'
+                    : 'J  Pass     L  Shoot     Shift  Sprint'
+                  : c.shoot && m.charge
+                    ? '↑ ↓   Aim'
+                    : ''
     if (guide.textContent !== hint) guide.textContent = hint
     const call = this.get('call')
     const key = [m.phase, m.half, m.restart, m.serving, pad].join('/')

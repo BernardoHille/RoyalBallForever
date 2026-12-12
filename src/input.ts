@@ -2,7 +2,18 @@ import { clamp, length } from './math'
 import type { Command } from './sim/model'
 
 export type Nav =
-  'up' | 'down' | 'left' | 'right' | 'confirm' | 'back' | 'pause' | 'full' | 'mute' | 'reset' | 'cancel'
+  | 'up'
+  | 'down'
+  | 'left'
+  | 'right'
+  | 'confirm'
+  | 'back'
+  | 'pause'
+  | 'full'
+  | 'mute'
+  | 'reset'
+  | 'cancel'
+  | 'replay'
 const keys: Record<string, string> = {
   KeyW: 'up',
   ArrowUp: 'up',
@@ -29,6 +40,7 @@ const keys: Record<string, string> = {
   KeyF: 'full',
   KeyM: 'mute',
   KeyT: 'reset',
+  KeyC: 'replay',
 }
 const buttons = [
   'pass',
@@ -96,7 +108,9 @@ export class Input {
     this.pressed.add(action)
     if (navKeys[action]) this.queue.push(navKeys[action])
     else if (
-      ['up', 'down', 'left', 'right', 'back', 'pause', 'confirm', 'full', 'mute', 'reset'].includes(action)
+      ['up', 'down', 'left', 'right', 'back', 'pause', 'confirm', 'full', 'mute', 'reset', 'replay'].includes(
+        action,
+      )
     )
       this.queue.push(action as Nav)
   }
@@ -121,6 +135,7 @@ export class Input {
           this.unlock()
           this.edge(action)
           if (action === 'lob') this.pressed.add('tackle')
+          if (action === 'through') this.queue.push('replay')
         }
       }
     })

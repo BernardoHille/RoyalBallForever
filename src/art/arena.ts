@@ -1,5 +1,6 @@
 import { clubs } from '../clubs'
 import { clamp, length, mix, random } from '../math'
+import type { Frame } from './replay'
 import type { Match } from '../sim/match'
 import { BAR, DT, GOAL, X, type GameEvent } from '../sim/model'
 import { actor, football } from './actors'
@@ -153,7 +154,7 @@ export class Arena {
       if (this.trail.length > 6) this.trail.pop()
     } else this.trail.length = 0
   }
-  draw(m: Match) {
+  draw(m: Frame) {
     const g = this.g,
       t = m.age,
       b = m.b
