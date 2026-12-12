@@ -50,7 +50,8 @@ export class HUD {
     }
     const gas = this.get('gas')
     gas.style.width = (m.charge || p.stamina) * 100 + '%'
-    gas.style.background = m.charge ? '#ffcc26' : p.stamina < 0.2 ? '#fc526e' : '#72ffc4'
+    gas.style.background =
+      m.charge > 0.89 ? '#ff384f' : m.charge ? '#ffcc26' : p.stamina < 0.2 ? '#fc526e' : '#72ffc4'
     const map = this.get('map') as HTMLCanvasElement
     map.hidden = m.drill
     if (!m.drill) {
@@ -82,21 +83,28 @@ export class HUD {
       map.style.opacity = m.b.y > 12 ? '.4' : '.84'
     }
     const guide = this.get('guide')
-    const hint = m.drill
-      ? pad
-        ? '↑ ↓  Aim     Hold ○  Shoot'
-        : '↑ ↓  Aim     Hold L  Shoot'
-      : m.training
-        ? pad
-          ? 'Share  Reset'
-          : 'T  Reset'
-        : m.elapsed < 7 && m.half === 1
+    const hint =
+      m.charge > 0.89
+        ? 'Too much power!'
+        : m.owner === p && !p.role && m.protectedKeeper(p)
           ? pad
-            ? '✕  Pass     ○  Shoot     R2  Sprint'
-            : 'J  Pass     L  Shoot     Shift  Sprint'
-          : c.shoot && m.charge
-            ? '↑ ↓   Aim'
-            : ''
+            ? '✕  Pass    □  Clear'
+            : 'J  Pass    I  Clear'
+          : m.drill
+            ? pad
+              ? '↑ ↓  Aim     Hold ○  Shoot'
+              : '↑ ↓  Aim     Hold L  Shoot'
+            : m.training
+              ? pad
+                ? 'Share  Reset'
+                : 'T  Reset'
+              : m.elapsed < 7 && m.half === 1
+                ? pad
+                  ? '✕  Pass     ○  Shoot     R2  Sprint'
+                  : 'J  Pass     L  Shoot     Shift  Sprint'
+                : c.shoot && m.charge
+                  ? '↑ ↓   Aim'
+                  : ''
     if (guide.textContent !== hint) guide.textContent = hint
     const call = this.get('call')
     const key = [m.phase, m.half, m.restart, m.serving, pad].join('/')
@@ -110,7 +118,7 @@ export class HUD {
     if (m.phase === 'intro')
       call.innerHTML = `<div class="introcard"><em>Vila Luz   /   São Paulo</em>${versus}${skip}</div>`
     else if (m.phase === 'restart')
-      call.innerHTML = `<div class="restartlabel">${m.drill ? 'Finishing' : m.restart} <span>${m.drill ? 'Aim ↑ ↓' : m.serving ? 'CPU' : direction}</span></div>`
+      call.innerHTML = `<div class="restartlabel">${m.drill ? 'Finishing' : m.restart} <span>${m.drill ? 'Aim ↑ ↓' : m.serving ? 'CPU  /  ' + direction : direction}</span></div>`
     else if (m.phase === 'goal') {
       const id = this.ids[m.scored],
         who = m.players[m.scorer]

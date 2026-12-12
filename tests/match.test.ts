@@ -101,3 +101,59 @@ test('level finish enters sudden death and ends after the winner', () => {
   assert.equal(m.phase, 'end')
   assert.deepEqual(m.score, [0, 1])
 })
+
+test('keeper protection expires outside the area and auto-release prevents stalling', () => {
+  const m = live()
+  const g = m.players[0]
+  m.receive(g)
+  Object.assign(m.b, { x: g.x + 0.6, y: g.y })
+  assert.ok(m.protectedKeeper(g))
+  g.x = 0
+  assert.ok(!m.protectedKeeper(g))
+  g.x = -32
+  for (let i = 0; i < 174; i++) m.step()
+  assert.equal(m.b.kind, 'lob')
+  assert.equal(m.tally[0].passes, 1)
+})
+test('a distribution command entered during a diving save is buffered', () => {
+  const m = live()
+  const g = m.players[0]
+  m.receive(g)
+  Object.assign(m.b, { x: g.x + 0.6, y: g.y })
+  m.animate(g, 'dive', 0.4)
+  m.step({ ...idle, pass: true })
+  assert.equal(m.owner, g)
+  for (let i = 0; i < 28; i++) m.step()
+  assert.equal(m.b.kind, 'pass')
+})
+test('a late restart input survives the whistle', () => {
+  const m = live()
+  m.setup('Kickoff', 0, 0, 0)
+  m.wait = 0.49
+  m.step({ ...idle, pass: true })
+  for (let i = 0; i < 25; i++) m.step()
+  assert.equal(m.tally[0].passes, 1)
+})
+test('holding shoot through maximum charge produces only one kick and extra elevation', () => {
+  const m = live()
+  for (let i = 0; i < 55; i++) m.step({ ...idle, shoot: true })
+  assert.equal(m.tally[0].shots, 1)
+  assert.equal(m.charge, 0)
+  assert.ok(m.b.z > 1)
+  m.step({ ...idle, release: true })
+  assert.equal(m.pending, null)
+})
+test('shot curve mirrors between ends', () => {
+  const m = live(),
+    n = live()
+  n.half = 2
+  n.setup('Kickoff', 0, 0, 0)
+  m.kick(m.owner!, 'shot', { x: 34, y: 3 }, 0.88)
+  n.kick(n.owner!, 'shot', { x: -34, y: 3 }, 0.88)
+  for (let i = 0; i < 26; i++) {
+    travel(m.b)
+    travel(n.b)
+  }
+  assert.equal(m.b.x, -n.b.x)
+  assert.equal(m.b.y, n.b.y)
+})

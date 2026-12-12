@@ -2,10 +2,10 @@ import { clamp, dist, length, mix, unit, type Point } from '../math'
 import type { Match } from './match'
 import { DT, X, Y, other, type Player, type Level, type Team } from './model'
 
-const attack = [0, -14, -14, 7, 0, 7, 17]
+const attack = [0, -12, -12, 10, 0, 10, 18]
 const defend = [0, -18, -18, -6, -10, -6, 6]
 const lanes = [0, -7, 7, -14, 0, 14, 0]
-const delay = [0.29, 0.19, 0.13]
+const delay = [0.34, 0.235, 0.155]
 const error = [2.35, 1.48, 0.87]
 
 function lane(m: Match, p: Player, target: Point) {
@@ -125,6 +125,11 @@ function shape(m: Match, p: Player, attacking: boolean) {
   let x = (attacking ? attack : defend)[role] + bx * (role < 3 ? 0.46 : 0.62)
   let y = lanes[role] * sign * (attacking ? 1 : 0.76) + b.y * 0.24
   if (attacking) {
+    if (m.owner && m.protectedKeeper(m.owner)) {
+      p.target = { x: sign * [-32, -22, -22, -11, -14, -11, 3][role], y: lanes[role] * sign * 1.15 }
+      p.pace = 0.65
+      return
+    }
     // Diagonal forward runs, near-side passing triangle, far winger cuts in.
     if (role === 6) y = b.y * -0.26 + 4 * Math.sin(m.age * 0.84)
     if (role === 3 || role === 5) {
@@ -148,7 +153,7 @@ function shape(m: Match, p: Player, attacking: boolean) {
     }
   }
   p.target = { x: clamp(x, -30, 29) * sign, y: clamp(y, -Y + 2, Y - 2) }
-  p.pace = dist(p, p.target) > 9 ? 0.66 : 0
+  p.pace = dist(p, p.target) > 7 ? (attacking ? 0.98 : 0.62) : 0
 }
 function intercept(m: Match, p: Player, level: Level) {
   const b = m.b,
@@ -173,6 +178,7 @@ function side(m: Match, team: Team) {
   const attacking = m.possession === team
   const at = { x: b.x + b.vx * 0.32, y: b.y + b.vy * 0.32 }
   const first = m.nearest(team, at)
+  const protectedBox = !attacking && m.owner && m.protectedKeeper(m.owner)
   const press = !attacking || !m.owner
   const runner = attacking && b.receiver >= 0 ? m.players[b.receiver] : first
   const cover = m.nearest(team, b, runner.id)
@@ -193,7 +199,10 @@ function side(m: Match, team: Team) {
     p.think -= DT
     if (p.think > 0) continue
     p.think = delay[level] * (0.72 + m.rng() * 0.53)
-    if (press && p === runner) intercept(m, p, level)
+    if (protectedBox) {
+      shape(m, p, false)
+      p.target.x = m.dir(team) * Math.min(21, p.target.x * m.dir(team))
+    } else if (press && p === runner) intercept(m, p, level)
     else if (!attacking && p === cover && dist(p, b) < 10) {
       p.target = { x: b.x - m.dir(team) * 4, y: b.y * 0.7 }
       p.pace = 0.62

@@ -33,7 +33,7 @@ const rows = [
 ]
 const controls =
   () => `<section class="controls">${rows.map(([a, b, c]) => `<div><span>${a}</span><kbd>${b}</kbd><b>${c}</b></div>`).join('')}</section>
-<p class="tip">Aim passes with movement. Hold up or down as you release a shot to pick a corner.</p>`
+<p class="tip">Aim passes with movement. Shoot with ↑ or ↓ to pick a corner. Release before red for a lower shot.</p>`
 function arrows(value: string) {
   return `<span class="adjust"><i data-d="-1">${icon('left')}</i>${value}<i data-d="1">${icon('right')}</i></span>`
 }

@@ -35,3 +35,8 @@
 - Added a local Web Audio sequencer with syncopated drums, bass, chord stabs and lead, separate effects and music gains, spatial crowd layers, timed chants, menus, whistle, steps, impacts, woodwork, net, saves and a goal flourish.
 - Captured the actual browser output twice with a MediaStream tap. First pass buried the short whistle. Added sustain and quieter ambience. Revised 17-second test averaged −22.7 dB with a −3.3 dB peak and distinct whistle, kick and chant.
 - Next verify sustained real-time browser play, controller emulation, difficulty, remaining edge cases and production assets.
+
+## Balance and regression pass
+- Compared straight runs, skills, frequent passing and mixed commands over 60 simulated human-side fixtures per tuning round. Pro mixed play went from 162/474 to 201/371 completed passes in one comparison. The scripts make fixed decisions, so they measure mechanics, not player enjoyment.
+- A live virtual-controller browser run exposed unlimited keeper protection and lost passes queued during dives. Limited protection by time and area, added automatic release and attacker retreat, and retained distribution input until the keeper stands up.
+- Improved passing speed, lane choice, receiver support, shot curvature symmetry, held-shot handling and reaction differences. Red power now risks going over the bar. 18 tests and build pass. Next verify final play balance and give goals a replay option.
