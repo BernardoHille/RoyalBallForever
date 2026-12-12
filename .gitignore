@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.vercel/
+.env*
+*.local
+*.log
+test-results/
+tmp/
+.DS_Store
+Thumbs.db
